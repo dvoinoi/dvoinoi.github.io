@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <style>:root {
-  --bg: #1f1f1f; --panel: #2b2b2b; --panel2: #363636; --line: #141414; --text: #d6d6d6; --dim: #8c8c8c; --accent: #ffa630; --ink: #141414; --auto: #ff5a52;
+  --bg: #1f1f1f; --panel: #2b2b2b; --panel2: #363636; --line: #141414; --text: #d6d6d6; --dim: #8c8c8c; --accent: #ffa630; --ink: #141414; --auto: #ff5a52; --mod: #4aa8ff;
   --font: 'Archivo', system-ui, sans-serif; --r: 3px; --r2: 2px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
@@ -430,6 +430,34 @@ a.btnlink.primary { background: var(--accent); color: var(--ink); border: 1px so
 #looppos { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: #ffd21f; transform: scaleX(0); transform-origin: 0 50%; z-index: 60; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
 #looppos.on { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { #looppos.on { transition: opacity 0.2s, transform 0.034s linear; } }
+/* global macros */
+.gtiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.gtile { width: 108px; min-height: 148px; padding: 8px 8px 7px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: var(--panel2); border: 1px solid var(--line); border-top: 3px solid var(--c, var(--accent)); border-radius: var(--r); }
+.gtile .gname { all: unset; cursor: pointer; font-weight: 600; font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; gap: 5px; align-items: baseline; }
+.gtile .gname:hover, .gtile .gname:focus-visible { color: var(--accent); text-decoration: underline; }
+.gtile .gcc { font-size: 10px; color: var(--dim); font-weight: 400; }
+.gtile .gsub { font-size: 10.5px; color: var(--dim); text-align: center; line-height: 1.3; }
+.gmeter { width: 100%; height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+.gmeter i { display: block; height: 100%; width: 0; background: var(--c, var(--accent)); }
+.gtile.gadd { justify-content: center; color: var(--dim); border-style: dashed; border-top-width: 1px; cursor: pointer; }
+.gtile.gadd b { font-size: 26px; font-weight: 400; } .gtile.gadd:hover { color: var(--accent); border-color: var(--accent); }
+.gslider { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin: 14px 0 6px; }
+.gslider input { width: 100%; accent-color: var(--c, var(--accent)); }
+.gslider .v { font-size: 11px; color: var(--dim); }
+.gslider.learning, .knob.learning { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.mhead .gmeter { height: 6px; }
+.gmacroed { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--mod) 45%, transparent); border-radius: 8px; }
+
+/* live values: red = recorded automation playing it, blue = a macro or lane moving it (both show when both do) */
+.knob.live-a svg .arc { stroke: var(--auto); }
+.knob.live-a .v { color: var(--auto); }
+.knob.live-m .v { color: var(--mod); }
+.sel.live-m select { border-color: var(--mod); }
+/* macro scenes: the global macros' own arrangement */
+table.arr tr.pend td.sname input { border-style: dashed; border-color: var(--mod); }
+table.marr tr.cur td.sname input { border-color: var(--mod); }
+.mgo { min-width: 30px; min-height: 30px; padding: 0 6px; margin-right: 4px; background: none; border: 1px solid var(--line); border-radius: var(--r2); color: var(--dim); }
+.marr tr.cur .mgo { color: var(--mod); border-color: var(--mod); }
 </style><style id="usercss"></style>
 </head><body>
 <header id="top"></header>
@@ -449,6 +477,7 @@ a.btnlink.primary { background: var(--accent); color: var(--ink); border: 1px so
 <tr><td><code>returns</code></td><td>send / return tracks (up to 8): <code>{id, name, vol, pan, fx:[...]}</code>, ids are single letters <code>A</code>…<code>H</code>. Every track has a send for each (<code>sends: {"C": 0.4}</code>). Default: A = reverb, B = delay.</td></tr>
 <tr><td><code>master</code></td><td><code>{vol, fx:[...]}</code>. Default chain: gentle comp + limiter.</td></tr>
 <tr><td><code>scenes</code></td><td>the arrangement (below). With no scenes, every track loops its <code>loop</code> pattern (its first pattern with something in it, unless set).</td></tr>
+<tr><td><code>macroScenes</code></td><td>the global macros' own arrangement (see Scenes › Macro scenes): <code>[{name, bars, play: {laneId: "A"|0}}]</code></td></tr>
 <tr><td><code>progression</code></td><td>the song's chord progression, which tracks can follow (below): <code>"ii7 V7 Imaj7:2"</code> or <code>{prog, len (beats per chord, default 4), restart: "song"}</code>, or a library name such as <code>"Axis (I–V–vi–IV)"</code></td></tr>
 <tr><td><code>patches</code></td><td>the song's sub-patch library (below): <code>{"name": {label, desc, nodes, wires, controls}}</code></td></tr>
 <tr><td><code>theme</code></td><td>the song's own look, shown when the user picks "Use each song's own look" (the interface is dark by default): <code>{preset: dark|light|graphite|midnight|neon|paper|console, accent, bg, panel, panel2, line, text, dim, ink (hex colours), radius (px), font (any Google Fonts family), css (extra CSS, no url/@import)}</code></td></tr>
@@ -472,7 +501,7 @@ a.btnlink.primary { background: var(--accent); color: var(--ink); border: 1px so
 <tr><td><code>macros</code></td><td>quick-control knobs at the top of the track: <code>[{label, path}]</code>, path relative to the track, e.g. <code>"inst/filt/cut"</code>, <code>"fx/0/mix"</code>, <code>"send/B"</code></td></tr>
 <tr><td><code>out</code></td><td>where the track's sound goes instead of the master: the id of a <b>bus track</b>, or an output of a multichannel sound card: <code>"hw:3"</code> = outputs 3/4, <code>"hw:5m"</code> = output 5 alone. Returns can use <code>out</code> with a hardware output, and the master with a pair (default <code>"hw:1"</code>). Outputs the listener's card does not have play on 1/2, so a song always sounds complete.</td></tr>
 <tr><td><code>kind: "bus"</code></td><td><b>Bus track</b>: no instrument and no patterns. Tracks whose <code>out</code> is its id pass their whole signal through it (unlike a send), then through its <code>fx</code>, fader, pan, <code>sends</code> and its own <code>out</code>. Buses can feed buses (no loops). Lanes, locks and scenes reach its effects as <code>busId/fx/0/cut</code>. Soloing a track keeps its buses audible; soloing a bus keeps its inputs. Example: <code>{"name": "Drums", "kind": "bus", "fx": [{"type": "comp"}]}</code> with <code>"out": "drums"</code> on the kick and hats.</td></tr>
-<tr><td><code>kind: "control"</code></td><td><b>Modulation lane</b>: a track that makes no sound. Each note it plays becomes a value 0–1 (from velocity, or from pitch with <code>source:"note"</code>) that moves its targets: <code>ctl: {targets:[{path, min, max}], source:"vel"|"note", lo, hi, glide (s), mode:"hold"|"gate", rest}</code>. Targets use absolute paths (see Scenes › Paths), e.g. <code>"break/fx/0/mix"</code>; <code>min</code> is the value at 0 and <code>max</code> at 1 (swap them to invert). Lanes can use step, stochastic or Markov patterns.</td></tr>
+<tr><td><code>kind: "control"</code></td><td><b>Modulation lane</b>: a track that makes no sound. Each note it plays becomes a value 0–1 (from velocity, or from pitch with <code>source:"note"</code>) that moves its targets: <code>ctl: {targets:[{path, min, max}], source:"vel"|"note", lo, hi, glide (s), mode:"hold"|"gate", rest}</code>. Targets use absolute paths (see Scenes › Paths), e.g. <code>"break/fx/0/mix"</code>; <code>min</code> is the value at 0 and <code>max</code> at 1 (swap them to invert). Lanes can use any kind of pattern (steps, dice, Markov, Euclid, Turing, the pattern language, Cartesian, cells); which one plays when is set by the <code>macroScenes</code>, their own arrangement (see Scenes). Every lane is also a <b>global macro</b>, a tile under the mixer: its value is what its patterns play (1 while none has played, if it has a <code>value</code> or a <code>patch</code>), through its <code>patch</code> (<code>{nodes, wires}</code> from <code>in</code> to <code>out</code>, value modules such as <code>lfo random stepseq clock slew math scale fn</code>; <code>in</code> is the sequenced value and <code>out</code> is kept to 0–1), times <code>value</code>, its level knob (0–1, a VCA on the result, path <code>lane/ctl/value</code>, MIDI-learnable), then each target across its range. A lane has the last word: when a scene's recorded <code>auto</code> also moves one of its targets, the recording becomes that target's top (its value at 1) and the lane scales it down toward <code>min</code>. <code>look: "slider"</code> shows a slider instead of a knob. Patch knobs: <code>lane/ctl/patch/node/param</code>. Example: <code>{"name": "Wash", "kind": "control", "ctl": {"value": 0.6, "targets": [{"path": "pad/fx/0/mix", "min": 0.1, "max": 0.7}, {"path": "A/fx/0/decay", "min": 2, "max": 9}], "patch": {"nodes": {"in": {"type": "in"}, "l": {"type": "lfo", "sync": "2 bar", "amt": 0.5, "offset": 0.5}, "m": {"type": "math", "op": "multiply"}, "out": {"type": "out", "level": 1}}, "wires": ["in -> m.a", "l -> m.b", "m -> out"]}}, "patterns": [{"len": 16, "notes": []}]}</code>.</td></tr>
 <tr><td><code>arm</code></td><td><code>true</code> = armed: keyboards play this track (several tracks can be armed at once and share a keyboard), and with ● Rec on and playing, what is played is recorded into the pattern it is playing. Usually left to the player.</td></tr>
 <tr><td><code>midi</code></td><td><code>{out: true, ch: 1-16, local: true|false, from: "input name", inCh: 0|1-16, mon: "auto"|"in"|"off"}</code>: send this track's notes to the MIDI output (<code>local:false</code> silences the built-in sound), and choose what plays it live: <code>from</code> = one MIDI input by name, or <code>"Computer keyboard"</code> (left out = every input), <code>inCh</code> = one channel (0 = any), <code>mon</code> = <code>auto</code> plays it while the track is armed, <code>in</code> always, <code>off</code> never. A modulation lane can send MIDI CC with the target path <code>midi/cc/&lt;channel&gt;/&lt;number&gt;</code> (values 0–127). MIDI ports, clock sync and controller mappings belong to the user's device and live in the MIDI dialog, not in the song.</td></tr>
 </table>
@@ -553,7 +582,8 @@ a.btnlink.primary { background: var(--accent); color: var(--ink); border: 1px so
           "wires": ["mod.out -> car.pm", "car.out -> out"] }</pre>
 <p>Every use shares the inside: edit it once and all uses change. Each use keeps its own knob values. Paths reach a box knob as <code>track/inst/mod/ratio</code>, and any inner module as <code>track/inst/mod/osc/fine</code>. This works for lanes, step locks, scenes and MIDI. Built-in sub-patches you can use by name without defining them: <code>fmop</code> (FM operator), <code>amp</code> (Amp envelope), <code>filterenv</code> (Filter + envelope), <code>echo</code> (Filtered echo), <code>stage</code> (Phaser stage pair). The page copies them into the song's library. You can also write a definition inline as <code>"patch": {…}</code>; it moves into the library under its label.</p>
 <h2>Scenes</h2>
-<p><code>{name, bars, play:{trackId: "A"|0|...}, set:{path: value}, ramp:{path: [from, to]}, snaps:{"track/inst": "B", "track/fx/0": 0}}</code>. Tracks left out of <code>play</code> are silent. <code>set</code> applies when the scene starts; <code>ramp</code> moves a value smoothly across the scene (filter sweeps, delay throws); <code>snaps</code> picks which snapshot (see Snapshots) each sound or effect plays in this scene, the others play their own. In Song mode the scenes play in order and loop.</p>
+<p><code>{name, bars, play:{trackId: "A"|0|...}, set:{path: value}, ramp:{path: [from, to]}, snaps:{"track/inst": "B", "track/fx/0": 0}}</code>. Tracks left out of <code>play</code> are silent. <code>set</code> applies when the scene starts; <code>ramp</code> moves a value smoothly across the scene (filter sweeps, delay throws); <code>snaps</code> picks which snapshot (see Snapshots) each sound or effect plays in this scene, the others play their own. In Song mode the scenes play in order and loop. Modulation lanes (global macros) are not in the scenes' <code>play</code>: they follow the macro scenes.</p>
+<p><b>Macro scenes</b>: <code>macroScenes: [{name, bars, play: {laneId: "A"|0}}]</code>, a second arrangement just for the modulation lanes, with its own lengths. It runs on its own clock, which starts with the song: playing from a track scene, the macros start where they would be that far into the song. So macro scenes as long as the track scenes change with them, and other lengths drift against them (a 3-bar macro scene over 4-bar sections). In Song mode they play in order and loop; in loop mode the macro scene playing loops. A lane left out of a macro scene's <code>play</code> plays no pattern there and holds the last value it played. With no <code>macroScenes</code>, each lane loops its <code>loop</code> pattern. Example: <code>"macroScenes": [{"name": "Still", "bars": 6, "play": {"wash": "A"}}, {"name": "Churn", "bars": 2, "play": {"wash": "B", "grit": "A"}}]</code>. In the page: Song › Macro scenes (shown when the song has macros); ▶ queues one at the next bar of the macros' clock.</p>
 <h2>Automation</h2>
 <p>Recorded parameter moves, from the ● Rec button or written by hand. A scene keeps them in <code>auto</code>: <code>{path: [[beat, value], …]}</code>, with beats counted from the start of the scene (0 up to bars × 4) and looping with it. Numbers glide in a straight line from point to point, and from the last point round to the first. Switches (<code>true</code>/<code>false</code>, <code>…/mute</code>, <code>…/on</code>), menu choices (text) and pattern launches jump and hold. A song without scenes keeps them at the top level in <code>auto</code>, looping every <code>autoBars</code> bars (1–64; by default the longest pattern). <code>autoBase: {path: value}</code> is what each automated parameter plays where it is not automated (other scenes, and after stop). Duplicating a scene copies its automation.</p>
 <pre>"scenes": [{ "name": "Build", "bars": 4, "play": { "bass": "A" },
@@ -2513,6 +2543,13 @@ function RigEngine() {
         source: c.source === 'note' ? 'note' : 'vel', lo: noteNum(c.lo !== undefined ? c.lo : 36), hi: noteNum(c.hi !== undefined ? c.hi : 84),
         glide: clamp(+(c.glide || 0), 0, 10), mode: c.mode === 'gate' ? 'gate' : 'hold', rest: clamp(+(c.rest || 0), 0, 1),
       };
+      // a lane is also a global macro (a tile under the mixer). Its value: what its patterns play (1 while none has played,
+      // when it has a level or a patch), through its patch (in -> … -> out, value modules: LFOs, random, steps, math…;
+      // out is kept to 0..1), times its level, the tile's knob (path <lane>/ctl/value, a VCA: 0..1, default 1). look:
+      // the tile shows a knob or a slider.
+      if (c.value !== undefined && isFinite(+c.value)) o.ctl.value = clamp(+c.value, 0, 1);
+      if (c.look === 'slider') o.ctl.look = 'slider';
+      if (c.patch && typeof c.patch === 'object') { const gg = normGraph({ nodes: c.patch.nodes, wires: c.patch.wires }, 'fx', (m) => warn(o.name + ' patch: ' + m)); if (Object.keys(gg.nodes).length) o.ctl.patch = { nodes: gg.nodes, wires: gg.wires }; }
       if (t.note === undefined) o.note = 60;
     }
     if (t.note !== undefined) o.note = noteNum(t.note);
@@ -2571,7 +2608,7 @@ function RigEngine() {
     const ctx = normPatches(raw.patches, warn);
     const prevCtx = CUR_CTX; CUR_CTX = ctx;
     try {
-    const used = { master: 1 };
+    const used = { master: 1, global: 1, bpm: 1, swing: 1, midi: 1 }; // names paths start with
     const retIn = raw.returns || [{ id: 'A', name: 'Reverb', fx: [{ type: 'reverb', mix: 1, decay: 3.5, size: 1.1 }] }, { id: 'B', name: 'Delay', fx: [{ type: 'delay', sync: '3/16', mode: 'pingpong', fb: 0.5, mix: 1 }] }];
     s.returns = retIn.map((r, i) => { const id = slug(r.id || String.fromCharCode(65 + i), used, true); return normBus(r, id, 'Return ' + id, [], warn); });
     s.tracks = (raw.tracks || []).map((t, i) => normTrack(t, i, used, warn));
@@ -2604,6 +2641,14 @@ function RigEngine() {
       const au = normAutoTable(sc.auto, o.bars * 4); if (au) o.auto = au;
       return o;
     });
+    { // macro scenes: the lanes (global macros) have their own arrangement, on their own clock; they leave the track scenes.
+      // A song from before (lanes in the track scenes) gets one macro scene per track scene, the same length, so it plays the same.
+      const lanes = s.tracks.filter((t) => t.kind === 'control').map((t) => t.id), isLane = {}; lanes.forEach((id) => (isLane[id] = 1));
+      const pick = (pl, nm) => { const o = {}; for (const k in pl || {}) { if (!isLane[k]) { if (Array.isArray(raw.macroScenes)) warn('macro scene "' + nm + '" plays "' + k + '", which is not a macro'); continue; } let v = pl[k]; if (typeof v === 'string' && /^[A-Za-z]$/.test(v)) v = v.toUpperCase().charCodeAt(0) - 65; if (typeof v === 'number' && v >= 0) o[k] = v | 0; } return o; };
+      if (Array.isArray(raw.macroScenes) && lanes.length) s.macroScenes = raw.macroScenes.slice(0, 256).map((m, i) => { const nm = String((m && m.name) || 'Macro ' + (i + 1)); return { name: nm, bars: clamp(+((m && m.bars) || 4), 0.25, 256), play: pick(m && m.play, nm) }; });
+      else if (s.scenes.some((sc) => lanes.some((id) => id in sc.play))) s.macroScenes = s.scenes.map((sc) => ({ name: sc.name, bars: sc.bars, play: pick(sc.play) }));
+      for (const sc of s.scenes) for (const id of lanes) delete sc.play[id];
+    }
     { // scene snapshot choices by name -> number; ones that name no snapshot are dropped
       const devOf = (dp) => { const a = dp.split('/'); const t = s.tracks.find((x) => x.id === a[0]) || s.returns.find((x) => x.id === a[0]) || (a[0] === 'master' ? s.master : null); if (!t) return null; if (a[1] === 'inst' && a.length === 2) return t.inst || null; if (a[1] === 'fx' && a.length === 3) return (t.fx || [])[+a[2]] || null; return null; };
       for (const o of s.scenes) if (o.snaps) {
@@ -2693,7 +2738,7 @@ function RigEngine() {
       this.setDef(def);
       this.group = !isBus && def.kind === 'bus';
       this.setChords(def.chords);
-      if (!isBus && def.kind === 'control') { this.ctl = def.ctl; this.voices = []; this.types = {}; this.shared = {}; this.cSent = NaN; this.setPatterns(def.patterns); }
+      if (!isBus && def.kind === 'control') { this.ctl = def.ctl; this.voices = []; this.types = {}; this.shared = {}; this.cSent = NaN; this.setPatterns(def.patterns); this.setCtlPatch(); }
       else if (this.group) { this.voices = []; this.types = {}; this.shared = {}; this.setPatterns([]); }
       else if (!isBus) { this.setInst(def); this.setPatterns(def.patterns); }
       this.setFx(def.fx);
@@ -2776,16 +2821,55 @@ function RigEngine() {
       if (!(c.glide > 0) || this.cx === undefined) this.cx = x;
       this.e.G.trigT[this.id] = this.e.G.sample;
     }
+    // the lane's patch (a global macro's): one mono copy, run every sample with the sequenced value at in
+    setCtlPatch() {
+      const pg = this.ctl && this.ctl.patch;
+      if (!pg) { this.cPatch = null; return; }
+      const e = this.e, fg = flatGraph(pg, e.song && e.song.patches), cg = compileGraph(fg);
+      const inst = { shared: sharedParams(fg), types: {}, subCtl: fg.ctl };
+      for (const n in fg.nodes) inst.types[n] = fg.nodes[n].type;
+      const v = makeVoice(e); v.fx = true; v.chan = 0; v.other = v; v.lastO = 0; v.gate = 1; v.vel = 1;
+      v.gr = instGraph(cg, inst.shared, e.sr); inst.v = v;
+      this.cPatch = inst;
+    }
     ctlTick() {
       const c = this.ctl;
-      if (this.cx === undefined) return;
-      if (this.cGate > 0 && --this.cGate <= 0) this.cGoal = c.rest;
-      if (c.glide > 0) this.cx += (this.cGoal - this.cx) * (1 - Math.exp(-1 / (c.glide * 0.3 * this.e.sr))); else this.cx = this.cGoal;
-      if ((this.e.G.sample & 31) !== 0 || !this.e.audible(this)) return;
-      if (Math.abs(this.cx - this.cSent) < 1e-5 && this.cRev === this.e.rev) return;
-      if (this.cRev !== this.e.rev) { this.cRev = this.e.rev; this.cRes = c.targets.map((tg) => ({ tg, r: this.e.resolve(this.abs(tg.path)) })); }
-      this.cSent = this.cx;
-      for (const { tg, r } of this.cRes) if (r) r.set(mapVal(r.spec, tg.min, tg.max, this.cx));
+      if (this.cx !== undefined) {
+        if (this.cGate > 0 && --this.cGate <= 0) this.cGoal = c.rest;
+        if (c.glide > 0) this.cx += (this.cGoal - this.cx) * (1 - Math.exp(-1 / (c.glide * 0.3 * this.e.sr))); else this.cx = this.cGoal;
+      }
+      // what the patterns play; with a level or a patch, a lane that has played nothing yet holds 1
+      const seq = this.cx !== undefined ? this.cx : c.value !== undefined || this.cPatch ? 1 : undefined;
+      if (seq === undefined) { if (this.cOut) { this.cOut = null; if (this.e.laneTg) delete this.e.laneTg[this.id]; this.cRev = -1; } return; }
+      let y = seq;
+      const P = this.cPatch;
+      if (P) {
+        const v = P.v, g = v.gr; v.input = seq; v.o = 0;
+        for (let j = 0; j < g.mods.length; j++) g.mods[j].D.tick(g.mods[j], g.sig, v);
+        v.lastO = v.o; y = v.o !== v.o ? 0 : v.o < 0 ? 0 : v.o > 1 ? 1 : v.o;
+      }
+      y *= c.value !== undefined ? c.value : 1; // the level: a VCA on the result
+      this.cy = y;
+      const e = this.e;
+      if ((e.G.sample & 31) !== 0) return;
+      if (!e.audible(this)) { if (e.laneTg && e.laneTg[this.id]) { delete e.laneTg[this.id]; this.cOut = null; } return; }
+      if (this.cRev !== e.rev) {
+        this.cRev = e.rev; this.cRes = c.targets.map((tg) => { const p = this.abs(tg.path); return { tg, p, r: e.resolve(p) }; });
+        (e.laneTg || (e.laneTg = {}))[this.id] = new Set(this.cRes.filter((x) => x.r).map((x) => x.p));
+        this.cSent = NaN; this.cOut = null; // a target taken off is no longer reported as moved (it would stay blue)
+      }
+      const live = e.playing && e.autoLive;
+      let auto = false; if (live) for (const x of this.cRes) if (x.r && x.p in live) { auto = true; break; }
+      if (!auto && Math.abs(y - this.cSent) < 1e-5) return;
+      this.cSent = y;
+      const out = this.cOut || (this.cOut = {});
+      for (const { tg, p, r } of this.cRes) {
+        if (!r) continue;
+        let hi = tg.max;
+        if (auto && p in live) { const sp = r.spec, a = live[p]; hi = typeof a === 'string' && sp.options ? Math.max(0, sp.options.indexOf(a)) : typeof a === 'boolean' ? +a : a; } // the recording is the top: the macro scales it
+        const v = mapVal(r.spec, tg.min, hi, y);
+        r.set(v); out[p] = typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v;
+      }
     }
     pitchOf(n) { const tb = this.e.tun; return this.tuned && tb && n >= 0 && n < 128 && n === (n | 0) ? tb[n] : (n - 60) / 12; }
     setChords(c) {
@@ -3766,6 +3850,7 @@ function RigEngine() {
       this.G = { sr, bpm: 120, swing: 0, beat: 0, sample: 0, trigT: {}, samples: {} };
       this.tracks = []; this.returns = []; this.master = null; this.byId = {}; this.returnIds = [];
       this.playing = false; this.mode = 'song'; this.scenes = []; this.scene = 0; this.sceneBeat = 0; this.pending = -1;
+      this.mscenes = []; this.mscene = 0; this.mBeat = 0; this.mLen = Infinity; this.mpending = -1; this.mBase = 0; this.mN = 0; this.mInc = 0; // the macros' own arrangement (see macStart)
       this.ramps = []; this.postCtr = 0; this.song = null; this.anySolo = false; this.rev = 0; this.tun = null;
       this.progList = null; this.progLen = 4; this.progRestart = 'scene'; this.progRev = 0; this.playBeat = 0;
       this.order = []; this.groups = []; this.soloSet = new Set(); this.acc = new Float64Array(34); this.chPk = new Float64Array(34); this.nOut = 2;
@@ -3774,6 +3859,8 @@ function RigEngine() {
       this.rn = { on: false, mode: 'overdub', q: 0, armed: new Set(), take: 0 }; this.rnSkip = {};
       this.snapPos = {}; this.snapOut = null; this.snapRefs = {};
     }
+    // a lane (global macro) moves this path: recorded automation of it then sets the lane's top of range instead of the knob
+    laneOwned(path) { const lt = this.laneTg; if (!lt) return false; for (const id in lt) if (lt[id].has(path)) return true; return false; }
     // ---- snapshots (see normSnaps). dp: a sound or effect, "<track>/inst" or "<track>/fx/<i>"
     snapDev(dp) {
       const a = String(dp).split('/'), t = this.byId[a[0]]; if (!t || !this.song) return null;
@@ -3812,10 +3899,10 @@ function RigEngine() {
     // quantize q (beats, 0 = off) snaps their starts; mode 'replace' wipes the older notes as the playhead passes them.
     // Each recorded note is posted to the editor as {t:'recnote'}, each wipe as {t:'recwipe'}.
     // run: on the running beat count since Play (it does not go back to 0 when the scene loops), for how long a note was held
-    recBeat(at, run) {
+    recBeat(at, run, t) {
       let lag = 0;
       if (at !== undefined && isFinite(at) && typeof currentTime === 'number') lag = clamp(currentTime - at, 0, 0.5) * this.G.bpm / 60;
-      return (run ? this.playBeat : this.sceneBeat) - lag;
+      return (run ? this.playBeat : t && t.ctl ? this.mBeat : this.sceneBeat) - lag;
     }
     recReady(t) {
       const p = t.pat;
@@ -3825,7 +3912,7 @@ function RigEngine() {
     }
     recNoteOn(t, n, v, at) {
       if (!this.rn.on || !this.playing || !this.rn.armed.has(t.id) || !this.recReady(t)) return;
-      const p = t.pat, b = this.recBeat(at);
+      const p = t.pat, b = this.recBeat(at, false, t);
       const s0 = (((b * p.div) % p.len) + p.len) % p.len;
       (t.recHeld || (t.recHeld = {}))[n] = { s: s0, b, pb: this.recBeat(at, true), v, pat: t.patIndex };
     }
@@ -3843,7 +3930,7 @@ function RigEngine() {
       const nn = Object.assign({}, note, { take: this.rn.take });
       const bin = Math.floor(s0 + 1e-9), off = s0 - bin; if (off > 1e-6) nn.off = off;
       // snapped ahead of the playhead in this pass: it was heard already, so it waits for the next time round
-      const now = (((this.sceneBeat * div) % len) + len) % len;
+      const now = ((((t.ctl ? this.mBeat : this.sceneBeat) * div) % len) + len) % len;
       if (s0 > now + 1e-6 && s0 - now < len / 2 && t.pat === P) nn.skipL = t.loop;
       (P.by[bin] || (P.by[bin] = [])).push(nn);
       this.post({ t: 'recnote', id: t.id, pat: hd.pat, note });
@@ -3890,12 +3977,15 @@ function RigEngine() {
         const pts = tab && tab[path]; if (pts && wipeAuto(pts, tc.last, posG, L)) this.autoDirty.add(path);
         tc.last = posG;
       }
-      if (!tab) return;
+      if (!tab) { this.autoLive = null; return; }
+      const live = this.autoLive = {}; // what the automation plays now, per path (lanes read it: see Track.ctlTick)
       for (const path in tab) {
         if (this.touch[path]) continue;
         const r = this.autoRef(path); if (!r) continue;
         const sp = r.spec || {}; if (sp.type === 'track' || sp.type === 'sample') continue; // (an older take of a track choice: ignored)
         const v = autoAt(tab[path], pos, L, sp.hold || sp.bool || !!sp.options); if (v === undefined) continue;
+        live[path] = v;
+        if (this.laneOwned(path)) { this.autoVals[path] = v; continue; } // a macro has the last word: it scales this on top
         if (r._av !== v) { r._av = v; r.set(v); this.autoVals[path] = v; }
       }
     }
@@ -3988,7 +4078,7 @@ function RigEngine() {
       this.soloSet = set;
     }
     load(song) {
-      this.song = song; this.snapPos = {}; this.snapRefs = {};
+      this.song = song; this.snapPos = {}; this.snapRefs = {}; this.laneTg = {}; this.autoLive = null;
       this.G.bpm = song.bpm; this.G.swing = song.swing;
       this.tun = song.tuning ? tuningTable(song.tuning) : null;
       this.G.scale = song.scale && song.scale.notes ? song.scale.notes.map((x) => (x + song.scale.root) % 12) : null;
@@ -3998,19 +4088,30 @@ function RigEngine() {
       this.tracks = song.tracks.map((t) => (this.byId[t.id] = new Track(this, t, false)));
       this.master = this.byId.master = new Track(this, song.master, true);
       this.G.trk = this.byId; // Track input modules read other tracks through this
-      this.scenes = song.scenes || [];
+      this.scenes = song.scenes || []; this.mscenes = song.macroScenes || [];
       this.reroute();
       this.calcSolo();
       this.setProgression(song.progression);
       this.G.key = song.scale ? song.scale.root || 0 : this.G.key || 0;
       if (this.scene >= this.scenes.length) this.scene = 0;
-      if (this.playing) this.startScene(this.scene, true);
+      if (this.mscene >= this.mscenes.length) this.mscene = 0;
+      if (this.playing) { this.startScene(this.scene, true); this.macStart(this.mscene, 0, true); }
     }
     msg(m) {
       if (!/^(p|touchend|fill|note|non|noff|mode|auto|cc|clock|jump|snapkey)$/.test(m.t)) { this.autoRefs = {}; this.snapRefs = {}; } // the patch may have changed: look the paths up again
       if (m.t === 'song' || m.t === 'track' || m.t === 'bus') this.rev++;
       switch (m.t) {
         case 'song': this.load(m.song); break;
+        // one new track (a sound, a bus or a macro): built on its own, so the rest of the song plays on undisturbed
+        // (a whole 'song' reload rebuilds every track and restarts the scene). While playing it joins mid-scene.
+        case 'addtrack': {
+          const d = m.track; if (!d || this.byId[d.id]) break;
+          this.song.tracks.push(d);
+          const t = (this.byId[d.id] = new Track(this, d, false)); this.tracks.push(t);
+          this.reroute(); this.calcSolo();
+          if (this.playing) this.forceTrack(t, -1);
+          break;
+        }
         case 'track': {
           const i = this.song.tracks.findIndex((x) => x.id === m.track.id);
           if (i >= 0) this.song.tracks[i] = m.track;
@@ -4018,7 +4119,7 @@ function RigEngine() {
           if (t && t.group) { t.setFx(m.track.fx); t.setMix(m.track); this.reroute(); this.calcSolo(); break; }
           if (t && !t.isBus && (m.part === 'chords' || !m.part)) t.setChords(m.track.chords);
           if (t && !t.isBus) t.setDef(m.track);
-          if (t && !t.isBus && m.track.kind === 'control') { t.ctl = m.track.ctl; t.cRev = -1; t.setPatterns(m.track.patterns); if (m.part === 'mix' || !m.part) { t.setMix(m.track); this.calcSolo(); } break; }
+          if (t && !t.isBus && m.track.kind === 'control') { t.ctl = m.track.ctl; t.cRev = -1; t.cSent = NaN; t.setCtlPatch(); t.setPatterns(m.track.patterns); if (m.part === 'mix' || !m.part) { t.setMix(m.track); this.calcSolo(); } break; }
           if (t && !t.isBus) {
             if (m.part === 'inst' || !m.part) { t._cg = null; t.setInst(m.track); }
             if (m.part === 'fx' || !m.part) t.setFx(m.track.fx);
@@ -4067,7 +4168,7 @@ function RigEngine() {
           if ('autoBase' in m) { if (m.autoBase) this.song.autoBase = m.autoBase; else delete this.song.autoBase; }
           for (const k in this.autoRefs) if (this.autoRefs[k]) this.autoRefs[k]._av = undefined;
           break;
-        case 'play': this.G.beat = 0; this.playBeat = 0; this.playing = true; if (this.rn.on) { this.rn.take++; this.rnSkip = {}; } this.startScene(m.scene !== undefined ? m.scene : this.scene, true); break;
+        case 'play': this.G.beat = 0; this.playBeat = 0; this.playing = true; if (this.rn.on) { this.rn.take++; this.rnSkip = {}; } this.startScene(m.scene !== undefined ? m.scene : this.scene, true); this.macPlay(m.mbeat); break;
         case 'stop': this.recFlush(); this.playing = false; this.autoTouchEnd(); this.autoRestore(false); this.autoVals = {}; this.arps = []; for (const t of this.tracks) { t.releaseLocks(); t.arpRun = null; for (const v of t.voices) v.gate = 0; } break;
         case 'fill': this.fill = !!m.on; break;
         case 'mode': this.mode = m.v; break;
@@ -4075,6 +4176,17 @@ function RigEngine() {
         case 'tuning': this.song.tuning = m.tuning || undefined; this.tun = m.tuning ? tuningTable(m.tuning) : null; break;
         case 'force': { const t = this.byId[m.id]; if (t && !t.isBus) this.forceTrack(t, m.pat); break; }
         case 'jump': if (this.playing) this.pending = m.scene; else this.scene = m.scene; break;
+        case 'mjump': if (this.playing) this.mpending = clamp(m.scene | 0, 0, Math.max(0, this.mscenes.length - 1)); break; // a macro scene, at the next bar of the macro clock
+        // the macro arrangement changed (map: reordered, map[old] = new): a lane whose pattern there changed switches now
+        case 'mscenes': {
+          this.mscenes = m.scenes || []; this.song.macroScenes = this.mscenes;
+          if (m.map) { if (m.map[this.mscene] !== undefined) this.mscene = m.map[this.mscene]; if (this.mpending >= 0 && m.map[this.mpending] !== undefined) this.mpending = m.map[this.mpending]; }
+          if (this.mscene >= this.mscenes.length) { this.mscene = 0; if (this.playing) this.macStart(0, 0, false); break; }
+          if (this.mpending >= this.mscenes.length) this.mpending = -1;
+          const sc = this.mscenes[this.mscene]; this.mLen = sc ? sc.bars * 4 : Infinity;
+          if (this.playing) for (const t of this.tracks) if (t.ctl && !(t.force >= 0)) { const pi = sc ? sc.play[t.id] : t.loopPat, want = pi !== undefined && t.pats[pi] ? pi : -1; if (want !== t.patIndex) this.forceTrack(t, -1); }
+          break;
+        }
         case 'note': { const t = this.byId[m.id]; if (t) t.play(m.n, m.v || 0.8, (m.dur || 0.25) * this.sr, false); break; }
         case 'non': { const t = this.byId[m.id]; if (t) { t.play(m.n, m.v || 0.8, 1e9, false); if (!t.isBus) this.recNoteOn(t, m.n, m.v || 0.8, m.at); } break; }
         case 'notesRaw': { const t = this.byId[m.id]; if (t) for (const n of m.ns || []) t.noteOn(n, m.v || 0.8, (m.dur || 0.5) * this.sr, false); break; } // audition exact notes (no chord settings)
@@ -4098,6 +4210,11 @@ function RigEngine() {
       }
       if (a[0] === 'swing') return { spec: num(0, 0.5, 0), set: (v) => { G.swing = clamp(+v, 0, 0.5); }, get: () => G.swing };
       const t = this.byId[a[0]]; if (!t) return null;
+      if (t.ctl && a[1] === 'ctl') { // a lane as a global macro: its level (the tile's knob) and its patch's knobs
+        if (a[2] === 'value' && a.length === 3) return { spec: num(0, 1, 1, 'lin', { unit: '%' }), set: (v) => { t.ctl.value = clamp(+v || 0, 0, 1); }, get: () => (t.ctl.value !== undefined ? t.ctl.value : 1) };
+        if (a[2] === 'patch' && a.length >= 5 && t.cPatch) return nodeParam(t.cPatch, a.slice(3));
+        return null;
+      }
       if (a[1] === 'mix') {
         const k = a[2];
         if (k === 'mute' || k === 'solo') return { spec: { bool: true, min: 0, max: 1, def: 0 }, set: (v) => { t.mix[k] = !!v && v !== '0' && v !== 'false'; this.calcSolo(); }, get: () => (t.mix[k] ? 1 : 0) };
@@ -4152,6 +4269,7 @@ function RigEngine() {
     forceTrack(t, pat) {
       t.force = pat >= 0 ? pat : -1;
       if (!this.playing) return;
+      if (t.ctl) { const sc = this.mscenes[this.mscene]; return this.onMacClock(() => this.trackAt(t, t.force >= 0 ? t.force : sc ? sc.play[t.id] : t.loopPat, true)); }
       const sc = this.scenes[this.scene];
       const pi = t.force >= 0 ? t.force : sc ? sc.play[t.id] : t.loopPat;
       t.releaseLocks(); t.q = []; t.bar = null; t.gi = 0; t.ord = 0; t.lastIdx = undefined; t.mrem = 0; t.mrow = undefined;
@@ -4174,6 +4292,7 @@ function RigEngine() {
         for (const t of this.tracks) { const k = t.id + '/play'; if (tab && tab[k]) t.force = Math.round(autoAt(tab[k], 0, L)); else if (base && base[k] !== undefined) t.force = base[k]; }
       }
       for (const t of this.tracks) {
+        if (t.ctl) continue; // lanes (global macros) follow the macro scenes (macStart)
         const pi = t.force >= 0 ? t.force : sc ? sc.play[t.id] : t.loopPat, prev = t.pat;
         t.pat = pi !== undefined && t.pats[pi] ? t.pats[pi] : null;
         t.patIndex = t.pat ? pi : -1;
@@ -4191,6 +4310,36 @@ function RigEngine() {
       if (sc && sc.set) for (const k in sc.set) { const f = this.setter(k); if (f) f(sc.set[k]); }
       if (sc && sc.ramp) for (const k in sc.ramp) { const f = this.setter(k), r = sc.ramp[k]; if (f && Array.isArray(r)) { f(r[0]); this.ramps.push([f, +r[0], +r[1]]); } }
     }
+    // ---- macro scenes (song.macroScenes): the lanes have their own chain of scenes, own lengths, own clock (mBeat), which
+    // starts with the song: playing from track scene i, the macros start where they would be that far into the song, so a
+    // macro scene as long as a track scene changes with it, and other lengths drift. Song mode: the chain runs in order and
+    // loops; loop mode: the macro scene playing loops. No macro scenes: each lane loops its pattern (t.loopPat).
+    onMacClock(f) { const sb = this.sceneBeat; this.sceneBeat = this.mBeat; try { return f(); } finally { this.sceneBeat = sb; } }
+    macPlay(off) {
+      if (off === undefined) { off = 0; for (let k = 0; k < this.scene && k < this.scenes.length; k++) off += this.scenes[k].bars * 4; }
+      const ms = this.mscenes; let j = 0, b = Math.max(0, +off || 0);
+      if (ms.length) { const tot = ms.reduce((a, x) => a + x.bars * 4, 0); b %= tot; while (j < ms.length - 1 && b >= ms[j].bars * 4 - 1e-9) { b -= ms[j].bars * 4; j++; } if (b < 1e-9) b = 0; }
+      this.macStart(j, b, true);
+    }
+    macStart(j, b, hard) {
+      const ms = this.mscenes, sc = ms[j];
+      this.mscene = ms.length ? clamp(j, 0, ms.length - 1) : 0; this.mpending = -1;
+      this.mLen = sc ? sc.bars * 4 : Infinity;
+      this.mBeat = b || 0; this.mBase = this.mBeat; this.mN = 0; this.mInc = 0;
+      this.onMacClock(() => { for (const t of this.tracks) if (t.ctl) this.trackAt(t, t.force >= 0 ? t.force : sc ? sc.play[t.id] : t.loopPat, hard); });
+    }
+    // start pattern pi on track t at the current beat of its clock (this.sceneBeat), mid-pattern if that is not 0
+    trackAt(t, pi, hard) {
+      const prev = t.pat, b = this.sceneBeat;
+      t.pat = pi !== undefined && pi >= 0 && t.pats[pi] ? t.pats[pi] : null; t.patIndex = t.pat ? pi : -1;
+      t.releaseLocks(); t.q = []; t.bar = null; t.gi = 0; t.ord = 0; t.lastIdx = undefined; t.mrem = 0; t.mrow = undefined; t.pre = false; t.loop = 0; t.step = 0;
+      const p = t.pat;
+      if (!p) { t.stepCount = 0; t.nextBeat = 0; for (const v of t.voices) v.gate = 0; return; }
+      if (p.algo && (hard || p !== prev || !p.st)) this.algoReset(t);
+      if (p.gen) { const sd = p.gen.seed; t.rng = mkRng(sd ? sd : (Math.random() * 4294967296) >>> 0); t.loop = -1; t.stepCount = 0; t.nextBeat = Math.ceil(b * 4 - 1e-9) / 4; }
+      else if (p.algo === 'mini') { const k = Math.floor(b / p.cb + 1e-9); t.stepCount = k; t.nextBeat = k * p.cb; }
+      else { const k = Math.ceil(b * p.div - 1e-9); t.stepCount = k; t.nextBeat = k / p.div; t.loop = Math.floor(k / p.len); }
+    }
     algoReset(t) {
       const p = t.pat; p.st = null;
       const sd = p.spec && (p.algo === 'cells' ? p.spec.seed0 : p.spec.seed);
@@ -4199,12 +4348,18 @@ function RigEngine() {
     }
     seqTick() {
       const G = this.G;
-      for (let k = 0; k < this.tracks.length; k++) {
-        const t = this.tracks[k], p = t.pat;
+      let lanes = false;
+      for (let k = 0; k < this.tracks.length; k++) { const t = this.tracks[k]; if (t.ctl) lanes = true; else this.seqTrack(t); }
+      if (lanes) this.onMacClock(() => { for (const t of this.tracks) if (t.ctl) this.seqTrack(t); });
+      this.clockTick();
+    }
+    seqTrack(t) {
+      const G = this.G, p = t.pat;
+      {
         const q = t.q;
         const drain = () => { while (q.length && this.sceneBeat >= q[0][0] - 1e-9) { const ev = q.shift(); if (ev[4]) t.noteOn(ev[1], ev[2], ev[3], false); else t.play(ev[1], ev[2], ev[3], false); } };
         drain();
-        if (!p) continue;
+        if (!p) return;
         if (p.algo === 'mini') { // pattern language: at the start of each cycle, queue every event of that cycle at its exact time
           const cb = p.cb, st = p.st || (p.st = { cyc: -1 });
           while (this.sceneBeat >= t.nextBeat - 1e-9) {
@@ -4218,7 +4373,7 @@ function RigEngine() {
           }
           t.step = Math.min(p.len - 1, Math.max(0, Math.floor(((this.sceneBeat - (t.nextBeat - cb)) / cb) * p.len)));
           drain();
-          continue;
+          return;
         }
         if (p.gen) {
           const g = p.gen;
@@ -4236,7 +4391,7 @@ function RigEngine() {
             t.gi++;
             t.nextBeat = t.barStart + t.gi * sb + (t.gi & 1 ? G.swing * sb : 0);
           }
-          continue;
+          return;
         }
         const wipe = this.rn.on && this.playing && this.rn.mode === 'replace' && !p.algo && this.rn.armed.has(t.id);
         while (this.sceneBeat >= t.nextBeat - 1e-9) {
@@ -4265,11 +4420,22 @@ function RigEngine() {
           t.nextBeat = t.stepCount * sl + (t.stepCount & 1 ? G.swing * sl : 0);
         }
       }
+    }
+    // the clocks: the track scenes' (sceneBeat) and the macro scenes' (mBeat), each moving on at its scene's end
+    clockTick() {
+      const G = this.G;
       const inc = G.bpm / 60 / this.sr;
       const prevBar = Math.floor(this.sceneBeat / 4 + 1e-9);
       if (inc !== this.sbInc) { this.sbBase = this.sceneBeat; this.sbN = 0; this.sbInc = inc; }
       this.sceneBeat = this.sbBase + ++this.sbN * inc;
       this.playBeat += inc;
+      { // the macro clock
+        const mPrev = Math.floor(this.mBeat / 4 + 1e-9);
+        if (inc !== this.mInc) { this.mBase = this.mBeat; this.mN = 0; this.mInc = inc; }
+        this.mBeat = this.mBase + ++this.mN * inc;
+        if (this.mpending >= 0 && Math.floor(this.mBeat / 4 + 1e-9) !== mPrev) this.macStart(this.mpending, 0, false);
+        else if (this.mBeat >= this.mLen - 1e-9) this.macStart(this.mode === 'song' && this.mscenes.length ? (this.mscene + 1) % this.mscenes.length : this.mscene, 0, false);
+      }
       if ((G.sample & 63) === 0) this.autoTick();
       if ((G.sample & 63) === 0 && this.ramps.length) { const x = clamp(this.sceneBeat / this.sceneLen, 0, 1); for (const r of this.ramps) r[0](r[1] + (r[2] - r[1]) * x); }
       if (this.pending >= 0 && Math.floor(this.sceneBeat / 4 + 1e-9) !== prevBar) { this.startScene(this.pending); return; }
@@ -4329,13 +4495,15 @@ function RigEngine() {
           if (t.pat && t.pat.gen && t.bar) (gens = gens || {})[t.id] = { sig: t.bar.sig, div: t.bar.div, n: t.bar.n, i: t.gi - 1, rep: !!t.bar.rep, hits: t.bar.steps.map((x) => (x ? (x.r > 1 ? -x.v : x.v) : 0)), si: t.bar.ss || t.bar.steps.map((x) => (x ? x.si : -1)), hd: t.bar.hold || null, ri: t.bar.ri || null };
         }
         for (const t of rets) { meters[t.id] = t.peak; t.peak = 0; }
+        let lanes = null, lv = null; // where each lane (global macro) sits, and what it puts out to each knob it moves
+        for (const t of tr) if (t.ctl) { if (t.cy !== undefined) (lanes = lanes || {})[t.id] = Math.round(t.cy * 1000) / 1000; if (t.cOut && this.audible(t)) Object.assign(lv = lv || {}, t.cOut); }
         meters.master = M.peak; M.peak = 0;
         const outs = Array.from(this.chPk.subarray(0, this.nOut)); this.chPk.fill(0); // peak of each sound card output
         // which chord of each progression is sounding (song: the song's own; per track: tracks with their own progression)
         const chords = {};
         if (this.progList && this.progList.length) chords.song = progIndex(this.progList, this.progLen, this.progRestart === 'song' ? this.playBeat : this.sceneBeat);
         for (const t of tr) if (t.chords && t.chords.list && t.chords.list.length) chords[t.id] = progIndex(t.chords.list, t.chords.len, this.sceneBeat);
-        this.post({ t: 'st', outs, chords, playing: this.playing, scene: this.scene, pending: this.pending, beat: this.sceneBeat, gb: this.G.beat, bpm: this.G.bpm, meters, steps, pats, gens, algo, fill: this.fill, av: this.autoVals, ab: this.autoKey(), apos: this.autoPos(), alen: this.autoLen(), rec: Object.keys(this.touch), snp: this.snapOut });
+        this.post({ t: 'st', outs, chords, playing: this.playing, scene: this.scene, pending: this.pending, beat: this.sceneBeat, gb: this.G.beat, bpm: this.G.bpm, meters, steps, pats, gens, algo, fill: this.fill, av: this.autoVals, ab: this.autoKey(), apos: this.autoPos(), alen: this.autoLen(), rec: Object.keys(this.touch), snp: this.snapOut, lanes, lv, ms: this.mscene, mpend: this.mpending, mbeat: this.mBeat });
         this.snapOut = null;
         if (this.autoDirty.size || this.autoMeta) { // recorded automation goes back to the editor, which keeps the song
           const key = this.autoKey(), tab = this.autoTable(false) || {}, paths = {};
@@ -5883,7 +6051,8 @@ const RigExport = (() => {
     const os = opt.hq ? 2 : 1, sr = (opt.rate || 48000) * os, bits = opt.bits === 16 || opt.bits === 32 ? opt.bits : 24;
     const { song } = R.normSong(raw);
     let beats, mode = 'loop';
-    if (opt.what === 'scene' && song.scenes[opt.scene | 0]) { const sc = song.scenes[opt.scene | 0]; song.scenes = [sc]; beats = sc.bars * 4 * Math.max(1, opt.repeat | 0 || 1); }
+    let mbeat; // one scene: the macros start where they are that far into the song (their own arrangement, see macroScenes)
+    if (opt.what === 'scene' && song.scenes[opt.scene | 0]) { const sc = song.scenes[opt.scene | 0]; mbeat = song.scenes.slice(0, opt.scene | 0).reduce((a, x) => a + x.bars * 4, 0); song.scenes = [sc]; beats = sc.bars * 4 * Math.max(1, opt.repeat | 0 || 1); }
     else if (opt.what === 'song' && song.scenes.length) { beats = song.scenes.reduce((a, sc) => a + sc.bars * 4, 0); mode = 'song'; }
     else { song.scenes = []; beats = Math.max(0.25, +opt.bars || 4) * 4; }
     const e = new R.Engine(sr, () => {});
@@ -5899,7 +6068,7 @@ const RigExport = (() => {
     const B = 1024, cap = { i: 0, ch: {} };
     for (const id of ids) cap.ch[id] = { L: new Float32Array(B), R: new Float32Array(B) };
     e.cap = cap;
-    e.msg({ t: 'mode', v: mode }); e.msg({ t: 'play', scene: 0 });
+    e.msg({ t: 'mode', v: mode }); e.msg({ t: 'play', scene: 0, mbeat });
     // a 2× decimator per channel: windowed-sinc low-pass at ~22 kHz (of the output rate's 24), every second sample kept
     const TAPS = 95, hk = new Float32Array(TAPS);
     { const fc = 0.23, mid = (TAPS - 1) / 2; let sum = 0;
@@ -5992,7 +6161,7 @@ const RigExport = (() => {
 })();
 
 </script>
-<script>const RIG_VERSION = '2026-11-28 14:39';</script>
+<script>const RIG_VERSION = '2026-11-29 09:49';</script>
 <script>/* ============================================================================================
  * RIG: GUIDE FOR AI AGENTS (how to hand a user a link that opens your composition)
  * ============================================================================================
@@ -6257,8 +6426,9 @@ function onEngine(m) {
   if (m.t !== 'st') return;
   S.st = m;
   loopLine(m);
+  macrosLive(m);
   if (m.snp) for (const dp in m.snp) snapsFollow(dp, m.snp[dp]); // a scene or automation moved a snapshot knob
-  showAuto(m.av);
+  showAuto(m.av, m.lv);
   const lv = S.live;
   if (lv.meters) for (const id in lv.meters) {
     const el = lv.meters[id]; if (!el.isConnected) continue;
@@ -6267,6 +6437,7 @@ function onEngine(m) {
     el._v = Math.max(f, (el._v || 0) - 0.04); el.style.height = (el._v * 100).toFixed(1) + '%';
   }
   if (lv.scenes) lv.scenes(m);
+  if (lv.mscenes) lv.mscenes(m);
   if (lv.outs && m.outs) lv.outs(m.outs);
   if (lv.chords) lv.chords(m);
   if (lv.steps) lv.steps(m);
@@ -6276,13 +6447,13 @@ function onEngine(m) {
 
 // ------------------------------------------------------------------ theme
 const THEMES = {
-  dark: { bg: '#1f1f1f', panel: '#2b2b2b', panel2: '#363636', line: '#141414', text: '#d6d6d6', dim: '#8c8c8c', accent: '#ffa630', ink: '#141414' },
-  light: { bg: '#a9a9a9', panel: '#c4c4c4', panel2: '#d9d9d9', line: '#7d7d7d', text: '#121212', dim: '#3d3d3d', accent: '#f08c00', ink: '#121212' },
-  graphite: { bg: '#1b1e21', panel: '#262a2e', panel2: '#30353a', line: '#3c4248', text: '#ece6d9', dim: '#9aa0a6', accent: '#f2a93b', ink: '#1b1e21' },
-  midnight: { bg: '#0e1525', panel: '#16213a', panel2: '#1e2c4a', line: '#2a3b5e', text: '#e3ecff', dim: '#8fa0c4', accent: '#5fd4ff', ink: '#0e1525' },
-  neon: { bg: '#150e1e', panel: '#21162e', panel2: '#2c1e3d', line: '#3d2a54', text: '#f6e9ff', dim: '#b39cc9', accent: '#ff4fb8', ink: '#150e1e' },
-  paper: { bg: '#e7e5e0', panel: '#f5f4f1', panel2: '#ffffff', line: '#cdc9c0', text: '#1d1c1a', dim: '#69665f', accent: '#2a5bd7', ink: '#ffffff' },
-  console: { bg: '#cec5b0', panel: '#e2dac7', panel2: '#eee8d9', line: '#ada38b', text: '#2b2620', dim: '#675e50', accent: '#d9531a', ink: '#ffffff' },
+  dark: { bg: '#1f1f1f', panel: '#2b2b2b', panel2: '#363636', line: '#141414', text: '#d6d6d6', dim: '#8c8c8c', accent: '#ffa630', ink: '#141414', mod: '#4aa8ff' },
+  light: { bg: '#a9a9a9', panel: '#c4c4c4', panel2: '#d9d9d9', line: '#7d7d7d', text: '#121212', dim: '#3d3d3d', accent: '#f08c00', ink: '#121212', mod: '#0b5fc4' },
+  graphite: { bg: '#1b1e21', panel: '#262a2e', panel2: '#30353a', line: '#3c4248', text: '#ece6d9', dim: '#9aa0a6', accent: '#f2a93b', ink: '#1b1e21', mod: '#58aefc' },
+  midnight: { bg: '#0e1525', panel: '#16213a', panel2: '#1e2c4a', line: '#2a3b5e', text: '#e3ecff', dim: '#8fa0c4', accent: '#5fd4ff', ink: '#0e1525', mod: '#8f8bff' },
+  neon: { bg: '#150e1e', panel: '#21162e', panel2: '#2c1e3d', line: '#3d2a54', text: '#f6e9ff', dim: '#b39cc9', accent: '#ff4fb8', ink: '#150e1e', mod: '#55b8ff' },
+  paper: { bg: '#e7e5e0', panel: '#f5f4f1', panel2: '#ffffff', line: '#cdc9c0', text: '#1d1c1a', dim: '#69665f', accent: '#2a5bd7', ink: '#ffffff', mod: '#7b3fd0' },
+  console: { bg: '#cec5b0', panel: '#e2dac7', panel2: '#eee8d9', line: '#ada38b', text: '#2b2620', dim: '#675e50', accent: '#d9531a', ink: '#ffffff', mod: '#1f5fb8' },
 };
 const loadedFonts = {};
 // interface look: 'dark' (default), 'light', or 'song' (use each song's own theme)
@@ -6295,7 +6466,7 @@ function applyTheme() {
   const base = useSong ? (THEMES[th.preset] || THEMES.dark) : THEMES[S.look] || THEMES.dark;
   document.documentElement.dataset.look = useSong ? 'song' : S.look;
   const root = document.documentElement.style;
-  for (const k of ['bg', 'panel', 'panel2', 'line', 'text', 'dim', 'accent', 'ink']) {
+  for (const k of ['bg', 'panel', 'panel2', 'line', 'text', 'dim', 'accent', 'ink', 'mod']) { // mod: what macros move (blue)
     const v = th[k] && /^#[0-9a-f]{3,8}$/i.test(th[k]) ? th[k] : base[k];
     root.setProperty('--' + k, v);
   }
@@ -6396,19 +6567,27 @@ function control(label, sp, get, set, opts = {}) {
   }
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 40 40');
-  svg.innerHTML = `<path d="${arcPath(1, 15)}" stroke="var(--bg)" stroke-width="3.5" fill="none"/><path class="arc" stroke="var(--accent)" stroke-width="3.5" fill="none"/><circle cx="20" cy="20" r="9.5" fill="var(--panel2)" stroke="var(--line)"/><line class="ptr" x1="20" y1="20" stroke="var(--text)" stroke-width="2"/>`;
+  // rings: outer = the knob (red while recorded automation plays it), inner blue = what a macro or lane puts out
+  svg.innerHTML = `<path d="${arcPath(1, 15)}" stroke="var(--bg)" stroke-width="3.5" fill="none"/><path class="arc" stroke="var(--accent)" stroke-width="3.5" fill="none"/><path class="arcm" stroke="var(--mod)" stroke-width="2.2" fill="none"/><circle cx="20" cy="20" r="9.5" fill="var(--panel2)" stroke="var(--line)"/><line class="ptr" x1="20" y1="20" stroke="var(--text)" stroke-width="2"/>`;
   const vEl = h('span', { class: 'v' });
   const el = h('div', { class: 'knob' + (opts.small ? ' sm' : ''), tabindex: 0, role: 'slider', 'aria-label': label, title: label + ' (drag up/down; double-tap or Enter to type a value)' }, svg, vEl, opts.small ? null : h('label', null, label));
+  let liveA, liveM; // what recorded automation plays, and what a macro puts out (undefined = nothing moving it)
   const draw = (vo) => {
-    const v = vo !== undefined ? vo : get(), n = clamp(toN(sp, v), 0, 1);
+    if (vo !== undefined) liveA = vo;
+    const base = liveA !== undefined ? liveA : get(), n = clamp(toN(sp, base), 0, 1);
+    const fin = liveM !== undefined ? liveM : base, nf = clamp(toN(sp, fin), 0, 1);
     svg.querySelector('.arc').setAttribute('d', n > 0.002 ? arcPath(n, 15) : '');
-    const a = Math.PI * 0.75 + Math.PI * 1.5 * n;
+    svg.querySelector('.arcm').setAttribute('d', liveM !== undefined && nf > 0.002 ? arcPath(nf, 11.8) : '');
+    el.classList.toggle('live-a', liveA !== undefined); el.classList.toggle('live-m', liveM !== undefined);
+    const a = Math.PI * 0.75 + Math.PI * 1.5 * nf;
     const l = svg.querySelector('.ptr'); l.setAttribute('x2', (20 + 8 * Math.cos(a)).toFixed(2)); l.setAttribute('y2', (20 + 8 * Math.sin(a)).toFixed(2));
-    vEl.textContent = fmt(sp, v);
-    el.setAttribute('aria-valuetext', fmt(sp, v));
+    vEl.textContent = fmt(sp, fin);
+    el.setAttribute('aria-valuetext', fmt(sp, fin));
   };
   const apply = (v) => { set(v); draw(); };
-  el._draw = () => draw(); el._show = (v) => draw(v); // _show: the value automation is playing (undefined = the song's own)
+  el._draw = () => draw();
+  el._show = (v) => { liveA = v; draw(); }; // the value recorded automation is playing (undefined = the song's own)
+  el._mod = (v) => { liveM = v; draw(); }; // what a macro or lane puts out (undefined = none)
   let sy, sx, sn, moved, lastTap = 0;
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add('drag');
@@ -6466,7 +6645,12 @@ function valueBox(label, sp, get, apply, el) {
       extra.push(['Add to a macro…', () => addToMacroDialog(el.dataset.path)]);
       for (const mc of ins) extra.push(['Edit macro “' + mc.name + '”…', () => macroDialog(o.t, o.g, o.base, o.g.macros.indexOf(mc))]);
     }
-    if (el && el.dataset.path && typeof refAbs === 'function' && refAbs(el.dataset.path)) extra.push(['Automation…', () => autoMenu(el.dataset.path)]);
+    if (el && el.dataset.path && typeof refAbs === 'function' && refAbs(el.dataset.path)) {
+      const pth = el.dataset.path;
+      if (!/\/ctl\/value$/.test(pth)) extra.push(['Add to a global macro…', () => addToGlobalDialog(pth)]);
+      for (const ln of S.song.tracks) if (ln.ctl && ln.ctl.targets.some((x) => x.path === pth)) extra.push(['Open global macro “' + ln.name + '”', () => go({ v: 'track', id: ln.id, tab: 'targets' })]);
+      extra.push(['Automation…', () => autoMenu(pth)]);
+    }
     return h('div', { class: 'vbox' },
       h('div', { class: 'row' }, inp, h('button', { class: 'primary', onclick: ok }, 'Set')),
       h('p', { class: 'hint' }, 'From ' + range + '. ' + (sp.unit === 's' ? 'Seconds, or add ms (300ms). ' : sp.unit === 'Hz' ? 'Hz, or add k (1.2k). ' : '') + 'Up/down arrows on the knob nudge it; Shift for fine steps.'),
@@ -6497,7 +6681,11 @@ function allPaths() {
   if (M.outId) groups.push({ label: 'MIDI out', items: [1, 7, 10, 11, 71, 74, 91, 93].map((cc) => ({ path: 'midi/cc/1/' + cc, label: 'MIDI CC ' + cc + ' (channel 1)' })) });
   const add = (t) => {
     const it = [];
-    if (t.kind === 'control') { it.push({ path: t.id + '/mix/mute', label: t.name + ' › mute' }); groups.push({ label: t.name, items: it }); return; }
+    if (t.kind === 'control') {
+      it.push({ path: t.id + '/ctl/value', label: 'level (macro knob)' }, { path: t.id + '/mix/mute', label: 'mute' });
+      if (t.ctl.patch) graphPaths(t.ctl.patch, t.id + '/ctl/patch/', 'patch › ', it, 0);
+      groups.push({ label: t.name, items: it }); return;
+    }
     it.push({ path: t.id + '/mix/vol', label: 'volume' }, { path: t.id + '/mix/pan', label: 'pan' }, { path: t.id + '/mix/mute', label: 'mute' });
     if (t.kind === 'bus') for (const r of S.song.returns) it.push({ path: t.id + '/send/' + r.id, label: 'send ' + r.id + ' (' + r.name + ')' });
     if (t.inst) {
@@ -6702,6 +6890,7 @@ function macroDialog(t, g, base, i) {
 }
 // knobs some macro turns get a mark and say which
 function markMacros() {
+  for (const ln of S.song.tracks) if (ln.ctl) for (const tg of ln.ctl.targets) if (tg.path) document.querySelectorAll('[data-path="' + tg.path.replace(/"/g, '') + '"]').forEach((el) => { el.classList.add('gmacroed'); if (!el.title.includes('macro “' + ln.name)) el.title = 'Global macro “' + ln.name + '” moves this. ' + el.title; });
   for (const t of tracks()) {
     const gs = [[t.inst, 'inst/']].concat(t.fx.map((f, i) => [f, 'fx/' + i + '/']));
     for (const [g, base] of gs) for (const mc of (g && g.macros) || []) for (const tg of mc.to) {
@@ -6711,6 +6900,11 @@ function markMacros() {
 }
 function paramRef(t, rel) {
   const a = rel.split('/');
+  if (t.ctl && a[0] === 'ctl') { // a lane as a global macro: its level (the tile's knob, a VCA on the result) and its patch's knobs
+    if (a[1] === 'value' && a.length === 2) return { sp: { min: 0, max: 1, def: 1, curve: 'lin', unit: '%' }, get: () => (t.ctl.value !== undefined ? t.ctl.value : 1), set: (v) => { t.ctl.value = v; } };
+    if (a[1] === 'patch' && t.ctl.patch && t.ctl.patch.nodes[a[2]]) return graphRef(t.ctl.patch, a.slice(2));
+    return null;
+  }
   if ((a[0] === 'inst' && a[1] === 'snap' && a.length === 2) || (a[0] === 'fx' && a[2] === 'snap' && a.length === 3)) { // the snapshot knob
     const dev = a[0] === 'inst' ? 'inst' : 'fx/' + a[1], d = devObj(t, dev); if (!d || !d.snaps) return null;
     return { sp: { min: 0, max: Math.max(1, d.snaps.length - 1), def: 0, curve: 'lin', names: d.snaps.map((x) => x.name) }, get: () => snapsPos(t, dev), set: (v) => { snapsChoose(t, dev, v); snapsApplyUI(t, dev, v); } };
@@ -6759,16 +6953,17 @@ function pctl(t, rel, label, opts) {
 
 // ------------------------------------------------------------------ engine sync helpers
 function pushTrack(t, part) { if (isBus(t)) send({ t: 'bus', bus: clone(t) }); else send({ t: 'track', track: clone(t), part }); save(); }
+function pushNewTrack(t) { send({ t: 'addtrack', track: clone(t) }); save(); } // adds it without reloading the song (no glitch)
 function pushSong() { send({ t: 'song', song: clone(S.song) }); sendForces(); pushScale(); save(); }
 S.forced = {};
 function sendForces() { for (const id in S.forced) send({ t: 'force', id, pat: S.forced[id] }); }
 async function playPattern(t, pi) {
   await ensureAudio();
   if (S.rec && S.playing) { // recording: the launch is written as automation of <track>/play
-    if (S.song.scenes.length) S.forced[t.id] = pi;
+    if (scenesFor(t).length) S.forced[t.id] = pi;
     send({ t: 'p', path: t.id + '/play', v: pi }); render(); return;
   }
-  if (!S.song.scenes.length) { // no scenes: the song itself remembers which pattern each track loops (saved, and in share links)
+  if (!scenesFor(t).length) { // no scenes: the song itself remembers which pattern each track loops (saved, and in share links)
     snap(); if (pi) t.loop = pi; else delete t.loop; delete S.forced[t.id];
     pushTrack(t, 'mix'); send({ t: 'force', id: t.id, pat: -1 });
   } else { S.forced[t.id] = pi; send({ t: 'force', id: t.id, pat: pi }); } // with scenes: a live override on top of the arrangement
@@ -6898,14 +7093,17 @@ function actls() {
   const m = {}; document.querySelectorAll('[data-path]').forEach((el) => { if (el._show) (m[el.dataset.path] || (m[el.dataset.path] = [])).push(el); });
   return (lv.actl = m);
 }
-function showAuto(av) {
-  av = (S.playing && av) || {};
+function showAuto(av, lv) {
+  av = (S.playing && av) || {}; lv = lv || (S.st && S.st.lv) || {};
   const m = actls();
   for (const p in m) for (const el of m[p]) {
     if (!el.isConnected) continue;
     const v = av[p];
     if (v !== undefined) { if (el._av !== v && !el.classList.contains('drag')) { el._av = v; el._show(v); } }
     else if (el._av !== undefined) { el._av = undefined; el._show(); }
+    const w = lv[p]; // a macro or lane moving it: blue, over the red of the recording
+    if (w !== undefined) { if (el._lv !== w) { el._lv = w; if (el._mod) el._mod(w); else el._show(w); } }
+    else if (el._lv !== undefined) { el._lv = undefined; if (el._mod) el._mod(undefined); else el._show(el._av); }
   }
 }
 function markAuto() { const a = autoPaths(); document.querySelectorAll('[data-path]').forEach((el) => el.classList.toggle('automated', a.has(el.dataset.path))); }
@@ -7031,6 +7229,7 @@ function loadSong(raw, o = {}) {
 function viewValid() {
   const v = S.view; if (v.v === 'song') return true;
   const t = findT(v.id); if (!t) return false;
+  if (v.v === 'graph' && v.fx === 'ctl') return !!(t.ctl && t.ctl.patch);
   if (v.v === 'graph' && v.fx !== undefined && !(t.fx[v.fx] && t.fx[v.fx].nodes)) return false;
   if (v.v === 'graph' && v.sub) { let g = v.fx !== undefined ? t.fx[v.fx] : t.inst; for (const nm of v.sub) { g = g && g.nodes && libOf(g.nodes[nm]); if (!g) return false; } }
   return true;
@@ -7418,7 +7617,7 @@ function onMidi(ev) {
       M.maps = M.maps.filter((x) => x.path !== M.learnPath && !(x.ch === ch && x.cc === d[1] && (!x.dev || x.dev === dev)));
       M.maps.push({ ch, cc: d[1], path: M.learnPath, dev }); saveMidi();
       toast('Mapped CC ' + d[1] + ' (channel ' + ch + (dev ? ', ' + dev : '') + ') to ' + M.learnPath.replace(/\//g, ' › '));
-      document.querySelectorAll('.knob.learning').forEach((k) => { k.classList.remove('learning'); k.classList.add('mapped'); });
+      document.querySelectorAll('.learning').forEach((k) => { k.classList.remove('learning'); k.classList.add('mapped'); });
       M.learnPath = null; return;
     }
     for (const mp of M.maps) if (mp.cc === d[1] && mp.ch === ch && (!mp.dev || mp.dev === dev)) { // a controller's moves record as automation with Rec, like the knob
@@ -7428,7 +7627,7 @@ function onMidi(ev) {
       if (v === null) continue;
       if (sp.options) v = sp.options[v];
       ref.set(v); send({ t: 'p', path: mp.path, v }); saveSoon();
-      document.querySelectorAll('.knob[data-path="' + mp.path + '"]').forEach((k) => k._draw && k._draw());
+      document.querySelectorAll('[data-path="' + mp.path + '"]').forEach((k) => (k._draw ? k._draw() : k._show && k._show()));
     }
     return;
   }
@@ -7470,8 +7669,8 @@ function clockPhase(st) {
 }
 document.addEventListener('pointerdown', (e) => {
   if (!M.learn) return;
-  const k = e.target.closest('.knob[data-path]'); if (!k) return;
-  document.querySelectorAll('.knob.learning').forEach((x) => x.classList.remove('learning'));
+  const k = e.target.closest('.knob[data-path], .gslider[data-path]'); if (!k) return;
+  document.querySelectorAll('.learning').forEach((x) => x.classList.remove('learning'));
   k.classList.add('learning'); M.learnPath = k.dataset.path;
   toast('Now move a knob or fader on your MIDI controller');
 }, true);
@@ -7611,10 +7810,10 @@ function crumbs() {
   const v = S.view;
   if (v.v !== 'song') {
     const t = findT(v.id);
-    if (t) add(t.name, () => go({ v: 'track', id: t.id, tab: v.v === 'graph' ? (v.fx !== undefined ? 'fx' : 'sound') : v.tab }));
+    if (t) add(t.name, () => go({ v: 'track', id: t.id, tab: v.v === 'graph' ? (v.fx === 'ctl' ? 'seq' : v.fx !== undefined ? 'fx' : 'sound') : v.tab }));
     if (v.v === 'graph') {
       const root = { v: 'graph', id: v.id }; if (v.fx !== undefined) root.fx = v.fx;
-      add(v.fx !== undefined ? (t.fx[v.fx].label || 'Custom effect') + ' patch' : 'Sound patch', () => go(root));
+      add(v.fx === 'ctl' ? 'Macro patch' : v.fx !== undefined ? (t.fx[v.fx].label || 'Custom effect') + ' patch' : 'Sound patch', () => go(root));
       (v.sub || []).forEach((nm, i) => add(nm, () => go(Object.assign({}, root, { sub: v.sub.slice(0, i + 1) }))));
     }
   }
@@ -7723,7 +7922,9 @@ function renderSong(m) {
   m.append(h('section', null, h('div', { class: 'sec-h' }, h('h2', null, 'Mixer'), ioBtn, h('span', { class: 'hint' }, 'Tap a name to open the track')), S.showIO ? audioOutRow() : null, mix));
   S.live.strips = (st) => { for (const t of s.tracks) { const el = mix.querySelector(`[data-pat="${t.id}"]`); if (el) el.textContent = st.pats[t.id] >= 0 ? (S.forced[t.id] === st.pats[t.id] ? '▶ ' : 'Pattern ') + String.fromCharCode(65 + st.pats[t.id]) : st.playing ? '—' : ''; } };
   // arrangement grid
+  m.append(macrosSection());
   m.append(arrangement());
+  { const ma = macroArrangement(); if (ma) m.append(ma); }
   m.append(beatSection());
   m.append(samplesSection());
 }
@@ -7767,7 +7968,7 @@ function beatRoll(style, seed, how = {}) {
   } else {
     // next scene: new patterns on the tracks already there, new tracks only for parts the song has none of
     const s = clone(S.song), rs = beatRoles(s), ci = curSceneI();
-    if (!s.scenes.length) s.scenes.push({ name: 'Scene 1', bars: Math.max(1, Math.round(Math.max(...s.tracks.map((t) => (t.patterns[t.loop || 0] || {}).len || 16)) / 16)), play: Object.fromEntries(s.tracks.filter((t) => t.patterns.length).map((t) => [t.id, t.loop || 0])) });
+    if (!s.scenes.length) s.scenes.push({ name: 'Scene 1', bars: Math.max(1, Math.round(Math.max(...s.tracks.map((t) => (t.patterns[t.loop || 0] || {}).len || 16)) / 16)), play: Object.fromEntries(s.tracks.filter((t) => t.patterns.length && t.kind !== 'control').map((t) => [t.id, t.loop || 0])) });
     // each roll adds a scene, built on the one before it: after the scene playing, else after the last roll, else at the end.
     // Re-roll (how.replace) makes the last roll's scene again instead.
     const lastOk = S.beatLast && s.scenes[S.beatLast.scene] && s.scenes[S.beatLast.scene].name === S.beatLast.name;
@@ -7930,7 +8131,7 @@ function strip(t, bus) {
     const sb = h('button', { class: 's' + (t.solo ? ' on' : ''), 'aria-label': 'Solo ' + t.name, onclick: () => { t.solo = !t.solo; sb.classList.toggle('on', t.solo); send({ t: 'p', path: t.id + '/mix/solo', v: t.solo }); dimStrips(); save(); } }, 'S');
     mb.dataset.path = t.id + '/mix/mute'; mb._show = (v) => mb.classList.toggle('on', v !== undefined ? !!v : t.mute);
     sb.dataset.path = t.id + '/mix/solo'; sb._show = (v) => sb.classList.toggle('on', v !== undefined ? !!v : t.solo);
-    el.append(h('div', { class: 'ms' }, mb, sb), playable(t) ? h('div', { class: 'ms' }, armBtn(t)) : null);
+    el.append(h('div', { class: 'ms' }, mb, sb)); if (playable(t)) el.append(h('div', { class: 'ms' }, armBtn(t)));
     el.dataset.tid = t.id;
   }
   draw();
@@ -7981,7 +8182,7 @@ function autoSpark(pts, len) {
   return svg;
 }
 // drag a scene row by its handle: the row follows the pointer among the others, and the order is kept on release
-function sceneDrag(e, row, tbl) {
+function sceneDrag(e, row, tbl, mv = moveScene) {
   if (e.button > 0) return;
   e.preventDefault();
   const pid = e.pointerId; // listened for on the window: moving the row in the page would drop a pointer capture on it
@@ -8001,7 +8202,7 @@ function sceneDrag(e, row, tbl) {
     window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
     row.classList.remove('dragging');
     const to = rows().indexOf(row);
-    if (moved && to !== from) { moveScene(from, to); toast('Scene moved', { label: 'Undo', fn: undo }); }
+    if (moved && to !== from) { mv(from, to); toast('Scene moved', { label: 'Undo', fn: undo }); }
     render();
   };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -8011,8 +8212,8 @@ function arrangement() {
   const wrap = h('section');
   const head = h('div', { class: 'sec-h' }, h('h2', null, 'Arrangement'),
     h('button', { class: 'small', title: 'Render the song or a scene to WAV files', onclick: () => exportDialog() }, 'Export…'),
-    h('button', { class: 'small', onclick: () => { snap(); s.scenes.push({ name: 'Scene ' + (s.scenes.length + 1), bars: 4, play: s.scenes.length ? clone(s.scenes[s.scenes.length - 1].play) : Object.fromEntries(s.tracks.filter((t) => t.kind !== 'bus').map((t) => [t.id, t.loop | 0])) }); pushScenes(); render(); } }, '+ Scene')); // the first scene starts from what each track loops now
-  const arrTracks = s.tracks.filter((t) => t.kind !== 'bus'); // bus tracks have no patterns
+    h('button', { class: 'small', onclick: () => { snap(); s.scenes.push({ name: 'Scene ' + (s.scenes.length + 1), bars: 4, play: s.scenes.length ? clone(s.scenes[s.scenes.length - 1].play) : Object.fromEntries(s.tracks.filter((t) => t.kind !== 'bus' && t.kind !== 'control').map((t) => [t.id, t.loop | 0])) }); pushScenes(); render(); } }, '+ Scene')); // the first scene starts from what each track loops now
+  const arrTracks = s.tracks.filter((t) => t.kind !== 'bus' && t.kind !== 'control'); // bus tracks have no patterns; macros have their own arrangement
   wrap.append(head);
   if (!s.scenes.length) {
     wrap.append(h('div', { class: 'empty' }, 'No scenes: every track loops its first pattern forever. Add a scene to arrange intro, build, drop and so on.'));
@@ -8050,6 +8251,176 @@ function arrangement() {
   });
   wrap.append(h('div', { class: 'grid-wrap' }, tbl), h('p', { class: 'hint' }, 'Each cell is the pattern a track plays in that scene (· = silent). Drag ⠿ to move a scene. Duplicating a scene copies its automation too.'), autoPanel());
   return wrap;
+}
+// ---- global macros: every modulation lane is one, a tile under the mixer. Its value = what its sequence plays (1 while
+// nothing plays) → its patch (value modules) → × its level (the tile's knob, a VCA, MIDI-learnable) → each target across
+// its own min..max. Dive in (tap the name) for the lane's Sequence, Patch and Targets.
+const MACRO_MODS = ['in', 'out', 'lfo', 'random', 'stepseq', 'clock', 'divider', 'dahdsr', 'sh', 'slew', 'scale', 'math', 'fn', 'compare', 'xfade', 'const', 'quant'];
+function macroLanes() { return S.song.tracks.filter((t) => t.kind === 'control'); }
+function macroName() { const used = new Set(S.song.tracks.map((t) => t.name)); for (let i = 0; i < 26; i++) { const n = String.fromCharCode(65 + i); if (!used.has(n)) return n; } let k = 2; while (used.has('A' + k)) k++; return 'A' + k; }
+// a new global macro: a lane that plays nothing yet, its level at 0 so adding targets moves nothing until it is turned
+// ---- macro scenes: the global macros' own arrangement (song.macroScenes), next to the track scenes, with their own
+// lengths and their own clock (it starts with the song, so equal lengths change together and others drift). Shown only
+// when the song has macros. ▶ queues a macro scene at the next bar of the macro clock.
+function laneTracks(s = S.song) { return s.tracks.filter((t) => t.kind === 'control'); }
+function scenesFor(t) { return t.kind === 'control' ? (S.song.macroScenes || []) : S.song.scenes; } // the arrangement a track follows
+function pushMScenes(map) { send({ t: 'mscenes', scenes: clone(S.song.macroScenes || []), map }); save(); }
+function moveMScene(from, to) {
+  const sc = S.song.macroScenes || []; to = clamp(to, 0, sc.length - 1);
+  if (from === to || !sc[from]) return;
+  snap();
+  const order = sc.map((x, i) => i); order.splice(to, 0, order.splice(from, 1)[0]);
+  const map = {}; order.forEach((old, nw) => { map[old] = nw; });
+  S.song.macroScenes = order.map((old) => sc[old]);
+  if (S.st) { if (map[S.st.ms] !== undefined) S.st.ms = map[S.st.ms]; if (S.st.mpend >= 0 && map[S.st.mpend] !== undefined) S.st.mpend = map[S.st.mpend]; }
+  pushMScenes(map);
+}
+function macroArrangement() {
+  const s = S.song, lanes = laneTracks(s);
+  if (!lanes.length) return null;
+  const ms = s.macroScenes || [];
+  const wrap = h('section', { class: 'marr-sec' });
+  const add = () => { snap(); const list = s.macroScenes || (s.macroScenes = []); list.push({ name: 'Macro ' + (list.length + 1), bars: 4, play: list.length ? clone(list[list.length - 1].play) : Object.fromEntries(lanes.map((t) => [t.id, t.loop | 0])) }); pushMScenes(); render(); };
+  wrap.append(h('div', { class: 'sec-h' }, h('h2', null, 'Macro scenes'), h('button', { class: 'small', onclick: add }, '+ Macro scene')));
+  if (!ms.length) { wrap.append(h('div', { class: 'empty' }, 'No macro scenes: each macro loops its own pattern. Add macro scenes to arrange the macros on their own, with their own lengths, alongside the track scenes.')); return wrap; }
+  const tbl = h('table', { class: 'arr marr' });
+  tbl.append(h('tr', null, h('th', null, 'Macro scene'), h('th', null, 'Bars'), lanes.map((t) => h('th', { class: 'tr', style: { 'border-left-color': t.color } }, t.name)), h('th')));
+  const rows = [];
+  ms.forEach((sc, i) => {
+    const row = h('tr', { class: S.st && S.st.playing && S.st.ms === i ? 'cur' : '' }); row.dataset.si = i; rows.push(row);
+    const grip = h('button', { class: 'sgrip', title: 'Drag to move the macro scene (or use the arrow keys)', 'aria-label': 'Move macro scene ' + sc.name,
+      onkeydown: (e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const to = i + (e.key === 'ArrowUp' ? -1 : 1); if (to < 0 || to >= ms.length) return; moveMScene(i, to); render(); const g = document.querySelectorAll('.marr .sgrip')[to]; if (g) g.focus(); } },
+      onpointerdown: (e) => sceneDrag(e, row, tbl, moveMScene) }, '⠿');
+    const go = h('button', { class: 'mgo', title: 'Play this macro scene next (at the next bar of the macros’ clock)', 'aria-label': 'Queue macro scene ' + sc.name,
+      onclick: () => { if (!S.playing) { toast('Start playback, then tap ▶ to queue a macro scene'); return; } send({ t: 'mjump', scene: i }); toast('Macros next: ' + sc.name + ' (at the next bar)'); } }, '▶');
+    row.append(h('td', { class: 'sname' }, grip, go, h('input', { type: 'text', value: sc.name, 'aria-label': 'Macro scene name', onchange: (e) => { sc.name = e.target.value; pushMScenes(); render(); } })));
+    row.append(h('td', { class: 'sbars' }, h('input', { type: 'number', min: 1, max: 256, value: sc.bars, 'aria-label': 'Bars', onchange: (e) => { sc.bars = clamp(+e.target.value || 4, 0.25, 256); pushMScenes(); render(); } })));
+    for (const t of lanes) {
+      const cur = sc.play[t.id];
+      const b = h('button', { class: 'cell' + (cur !== undefined ? ' has' : ''), style: { '--c': t.color }, title: 'Tap to cycle patterns', 'aria-label': t.name + ' in ' + sc.name, onclick: () => {
+        const n = t.patterns.length; let v = sc.play[t.id];
+        v = v === undefined ? 0 : v + 1 >= n ? undefined : v + 1;
+        if (v === undefined) delete sc.play[t.id]; else sc.play[t.id] = v;
+        b.textContent = v === undefined ? '·' : String.fromCharCode(65 + v); b.classList.toggle('has', v !== undefined);
+        pushMScenes();
+      } }, cur !== undefined ? String.fromCharCode(65 + cur) : '·');
+      row.append(h('td', null, b));
+    }
+    row.append(h('td', { style: { 'white-space': 'nowrap', padding: '0 6px' } },
+      h('button', { class: 'small ghost', title: 'Duplicate macro scene', 'aria-label': 'Duplicate macro scene', onclick: () => { snap(); ms.splice(i + 1, 0, Object.assign(clone(sc), { name: sc.name + ' 2' })); pushMScenes(); render(); } }, '⧉'),
+      h('button', { class: 'small ghost', title: 'Delete macro scene', 'aria-label': 'Delete macro scene', onclick: () => { snap(); ms.splice(i, 1); pushMScenes(); render(); toast('Macro scene deleted', { label: 'Undo', fn: undo }); } }, '✕')));
+    tbl.append(row);
+  });
+  wrap.append(h('div', { class: 'grid-wrap' }, tbl), h('p', { class: 'hint' }, 'Each cell is the pattern a macro plays in that macro scene (· = none: it holds its last value). Macro scenes play in order and loop on their own clock, which starts with the song: ones as long as the track scenes change with them, other lengths drift against them. ▶ queues one.'));
+  S.live.mscenes = (st) => rows.forEach((r, i) => { r.classList.toggle('cur', !!st.playing && st.ms === i); r.classList.toggle('pend', st.mpend === i); });
+  return wrap;
+}
+function createMacro(name) {
+  snap();
+  const raw = { name: name || macroName(), kind: 'control', ctl: { targets: [], value: 0, glide: 0.02 }, patterns: [{ len: 16, notes: [] }] };
+  const { song } = normWith(Object.assign(clone(S.song), { tracks: [...S.song.tracks, raw] }));
+  const nt = song.tracks[song.tracks.length - 1]; nt.color = R.PALETTE[S.song.tracks.length % R.PALETTE.length];
+  S.song.tracks.push(nt); pushNewTrack(nt);
+  return nt;
+}
+function macroCC(path) { const mp = M.maps.find((x) => x.path === path); return mp ? 'CC ' + mp.cc : ''; }
+function macroWhat(t) {
+  const pi = S.st && S.st.pats ? S.st.pats[t.id] : -1, bits = [t.ctl.targets.length + ' target' + (t.ctl.targets.length === 1 ? '' : 's')];
+  if (pi >= 0 && S.playing) bits.push('pattern ' + String.fromCharCode(65 + pi));
+  if (t.ctl.patch) bits.push('patch');
+  return bits.join(' · ');
+}
+function macroKnob(t, small) {
+  const path = t.id + '/ctl/value', ref = paramRef(t, 'ctl/value');
+  const set = (v) => { ref.set(v); send({ t: 'p', path, v }); saveSoon(); };
+  if (t.ctl.look === 'slider') {
+    const inp = h('input', { type: 'range', min: 0, max: 1, step: 0.001, value: ref.get(), 'aria-label': t.name + ' level', oninput: (e) => set(+e.target.value) });
+    const w = h('div', { class: 'gslider', 'data-path': path, title: t.name + ' (double-tap to type a value)' }, inp, h('span', { class: 'v' }, Math.round(ref.get() * 100) + '%'));
+    w._show = (v) => { const x = v !== undefined ? v : ref.get(); if (document.activeElement !== inp) inp.value = x; w.querySelector('.v').textContent = Math.round(x * 100) + '%'; };
+    w.addEventListener('dblclick', () => valueBox(t.name + ' level', ref.sp, ref.get, (v) => { set(v); w._show(); }, w));
+    return w;
+  }
+  const k = control(small ? '' : 'level', ref.sp, ref.get, set, { small: !!small });
+  k.dataset.path = path;
+  return k;
+}
+function macrosSection() {
+  const lanes = macroLanes();
+  const tile = (t) => h('div', { class: 'gtile', 'data-lane': t.id, style: { '--c': t.color || 'var(--accent)' } },
+    h('button', { class: 'gname', title: 'Open ' + t.name + ': its sequence, patch and targets', onclick: () => go({ v: 'track', id: t.id, tab: t.ctl.targets.length ? 'seq' : 'targets' }) }, t.name, macroCC(t.id + '/ctl/value') ? h('span', { class: 'gcc' }, macroCC(t.id + '/ctl/value')) : null),
+    macroKnob(t),
+    h('div', { class: 'gmeter', title: 'Where the macro is now' }, h('i')),
+    h('div', { class: 'gsub' }, macroWhat(t)));
+  return h('section', { class: 'gmacros' }, h('div', { class: 'sec-h' }, h('h2', null, 'Macros'), h('span', { class: 'hint' }, 'Double-tap any knob › Add to a global macro')),
+    h('div', { class: 'gtiles' }, lanes.map(tile),
+      h('button', { class: 'gtile gadd', 'aria-label': 'New global macro', onclick: () => { const t = createMacro(); render(); toast('Macro ' + t.name + ' added. Double-tap any knob in the song › Add to a global macro, then turn ' + t.name + '.'); } }, h('b', null, '+'), h('span', null, 'Macro'))),
+    lanes.length ? null : h('p', { class: 'hint' }, 'A macro turns many knobs at once, anywhere in the song, each across its own range. Inside, a sequence (any of the sequencers) or a patch can move it; its knob here sets how much comes through. Map it to a MIDI controller with Learn.'));
+}
+function macrosLive(st) {
+  const lanes = st.lanes || {};
+  document.querySelectorAll('.gtile[data-lane]').forEach((el) => {
+    const id = el.dataset.lane, v = lanes[id];
+    const bar = el.querySelector('.gmeter i'); if (bar) bar.style.width = (v === undefined ? 0 : Math.round(v * 100)) + '%';
+  });
+  const hv = document.querySelector('.mhead[data-lane]'); if (hv) { const v = lanes[hv.dataset.lane], bar = hv.querySelector('.gmeter i'); if (bar) bar.style.width = (v === undefined ? 0 : Math.round(v * 100)) + '%'; }
+}
+// the top of a macro (its lane view and its patch): the level knob, the look, MIDI learn, where it is
+function macroHead(t) {
+  const path = t.id + '/ctl/value';
+  return h('section', { class: 'mhead', 'data-lane': t.id },
+    h('div', { class: 'row', style: { gap: '14px', 'align-items': 'center', 'flex-wrap': 'wrap' } },
+      macroKnob(t),
+      h('div', { style: { flex: 1, 'min-width': '160px' } },
+        h('p', { class: 'hint', style: { margin: '0 0 6px' } }, 'Global macro. Its sequence (Sequence tab) and patch (Patch tab) make a value; this knob is a VCA on it; Targets turns that into each knob’s range.'),
+        h('div', { class: 'gmeter' }, h('i'))),
+      h('div', { class: 'row', style: { gap: '6px' } },
+        h('button', { class: 'small' + (t.ctl.look === 'slider' ? ' on' : ''), title: 'Show it as a slider on the mixer', onclick: () => { t.ctl.look = t.ctl.look === 'slider' ? undefined : 'slider'; if (!t.ctl.look) delete t.ctl.look; pushTrack(t); render(); } }, 'Slider'),
+        h('button', { class: 'small', title: 'Map a knob or fader on your MIDI controller to this macro', onclick: async () => { if (!M.access && !(await enableMidi())) return; M.learn = true; M.learnPath = path; document.querySelectorAll('[data-path="' + path + '"]').forEach((x) => x.classList.add('learning')); toast('Now move a knob or fader on your MIDI controller'); } }, macroCC(path) ? 'MIDI: ' + macroCC(path) : 'Learn MIDI'))));
+}
+function renderMacroPatchTab(m, t) {
+  const pg = t.ctl.patch;
+  m.append(h('section', null,
+    h('p', { class: 'hint' }, 'A patch shapes the macro: in is what its sequence plays (1 while nothing plays), out is the macro (kept between 0 and 1), before its level knob. Value modules only: LFOs, random, steps, clocks, math, slew.'),
+    pg ? h('p', null, Object.keys(pg.nodes).length + ' modules: ' + Object.entries(pg.nodes).map(([n, x]) => n + (x.type !== n ? ' (' + x.type + ')' : '')).join(', ') + '.') : null,
+    h('div', { class: 'row', style: { gap: '8px' } },
+      h('button', { class: 'primary', onclick: () => openMacroPatch(t) }, pg ? 'Open the patch' : 'Add a patch'),
+      pg ? h('button', { class: 'small ghost', onclick: () => { snap(); delete t.ctl.patch; pushTrack(t); render(); toast('Patch removed', { label: 'Undo', fn: undo }); } }, 'Remove the patch') : null)));
+}
+function openMacroPatch(t) {
+  if (!t.ctl.patch) {
+    snap();
+    t.ctl.patch = { nodes: { in: { type: 'in', p: {}, x: 30, y: 60 }, lfo1: { type: 'lfo', p: Object.assign(R.defaults(R.MODS.lfo.params), { sync: '1 bar', amt: 0.5, offset: 0.5 }), x: 30, y: 230 }, out: { type: 'out', p: Object.assign(R.defaults(R.MODS.out.params), { level: 1 }), x: 360, y: 60 } }, wires: [['in', 'out', 'out', 'in']] };
+    pushTrack(t);
+    toast('A patch for ' + t.name + ': in goes straight to out. Wire lfo1 into out (or into a math module with in) to move the macro.');
+  }
+  go({ v: 'graph', id: t.id, fx: 'ctl' });
+}
+// double-tap a knob › Add to a global macro: which macro, and the range it moves across
+function addToGlobalDialog(path) {
+  const ref = refAbs(path); if (!ref) return;
+  const sp = ref.sp, cur = ref.get(), isOpt = !!sp.options;
+  const idx = (v) => (isOpt && typeof v === 'string' ? Math.max(0, sp.options.indexOf(v)) : +v);
+  let lo = idx(cur), hi = isOpt ? (idx(cur) < sp.options.length - 1 ? sp.options.length - 1 : 0) : (cur < sp.max - (sp.max - sp.min) * 0.02 ? sp.max : sp.min);
+  dialog('Add to a global macro', (close) => {
+    const lanes = macroLanes();
+    const box = (label, get, setv) => isOpt
+      ? h('label', { class: 'lbl' }, label, h('select', { 'aria-label': label, onchange: (e) => setv(+e.target.value) }, sp.options.map((o, i) => h('option', { value: String(i), selected: get() === i }, o))))
+      : h('label', { class: 'lbl' }, label, h('input', { type: 'text', value: fmt(sp, get()), 'aria-label': label, style: { width: '90px' }, onchange: (e) => { const v = parseVal(sp, e.target.value); if (v === null) { e.target.value = fmt(sp, get()); return; } setv(v); } }));
+    const add = (t) => {
+      snap(); if (!t) t = createMacro();
+      t.ctl.targets = t.ctl.targets.filter((x) => x.path !== path);
+      t.ctl.targets.push({ path, min: lo, max: hi });
+      pushTrack(t); close(); render();
+      toast(pathLabel(path) + ' → macro ' + t.name, { label: 'Open', fn: () => go({ v: 'track', id: t.id, tab: 'targets' }) });
+    };
+    return h('div', null,
+      h('p', { class: 'hint' }, pathLabel(path) + ': the range the macro moves it across (from the macro at 0 to the macro at 1).'),
+      h('div', { class: 'row', style: { gap: '10px' } }, box('at 0', () => lo, (v) => { lo = v; }), box('at 1', () => hi, (v) => { hi = v; })),
+      h('h3', null, 'Macro'),
+      h('div', { class: 'row', style: { gap: '6px', 'flex-wrap': 'wrap' } },
+        lanes.map((t) => h('button', { class: 'small', onclick: () => add(t) }, t.name + ' (' + t.ctl.targets.length + ')')),
+        h('button', { class: 'small primary', onclick: () => add(null) }, '+ New macro ' + macroName())));
+  });
 }
 // ---- where the loop is: a thin line along the very top of the page, growing left to right through the scene playing
 // (or the loop of a song without scenes), on every page, so you can see where you are while you edit or automate
@@ -8099,7 +8470,7 @@ function exportDialog(sceneI) {
         : o.what === 'loop' ? h('label', { class: 'lbl' }, 'Bars', h('input', { type: 'number', min: 1, max: 256, value: o.bars, 'aria-label': 'Bars to export', style: { width: '64px' }, onchange: (e) => { o.bars = clamp(Math.round(+e.target.value) || 4, 1, 256); keep(); draw(); } })) : null;
       const sel = (label, key, opts, num = true) => h('label', { class: 'lbl' }, label, h('select', { 'aria-label': label, onchange: (e) => { o[key] = num ? +e.target.value : e.target.value; keep(); draw(); } }, opts.map(([v, l]) => h('option', { value: String(v), selected: String(o[key]) === String(v) }, l))));
       const chk = (key, label, title, dis) => h('label', { class: 'chk', title }, h('input', { type: 'checkbox', checked: !!o[key], disabled: !!dis, onchange: (e) => { o[key] = e.target.checked; keep(); draw(); } }), label);
-      body.append(
+      body.append(...[ // (append would write a missing row out as "null")
         h('h3', null, 'What'), what, sceneRow,
         h('h3', null, 'Files'),
         h('div', { class: 'row' }, [['mix', 'Mixdown'], ['stems', 'Mixdown + stems (zip)']].map(([v, l]) => h('button', { class: 'small' + (o.files === v ? ' on' : ''), 'aria-pressed': o.files === v, onclick: () => { o.files = v; keep(); draw(); } }, l))),
@@ -8113,7 +8484,7 @@ function exportDialog(sceneI) {
           chk('hq', 'High quality (slower)', 'Renders at twice the sample rate and filters down: cleaner highs, less aliasing from oscillators, distortion and FM'),
           o.what !== 'song' ? chk('loopReady', 'Loop-ready', 'Plays it twice and keeps the second pass, so reverb and delay tails from the end wrap round into the start and the file loops seamlessly') : null),
         h('p', { class: 'hint' }, fmtT(secs()) + ' of audio' + (o.hq ? ', rendered at ' + (o.rate * 2 / 1000) + ' kHz and filtered down' : '') + '. It renders in the background, much faster than playing it.'),
-        h('div', { class: 'row', style: { 'margin-top': '10px' } }, h('span', { style: { flex: 1 } }), h('button', { class: 'primary', onclick: () => go() }, 'Render')));
+        h('div', { class: 'row', style: { 'margin-top': '10px' } }, h('span', { style: { flex: 1 } }), h('button', { class: 'primary', onclick: () => go() }, 'Render'))].filter(Boolean));
     };
     const go = async () => {
       if (!S.samples['@break'] || !S.samples['@chord']) { try { await ensureBuiltins(); } catch (e) {} }
@@ -8203,7 +8574,7 @@ function newTrack(base, opts = {}) {
   const { song } = normWith(Object.assign(clone(S.song), { tracks: [...S.song.tracks, base] }));
   const nt = song.tracks[song.tracks.length - 1];
   nt.color = R.PALETTE[tracks().length % R.PALETTE.length];
-  S.song.tracks.push(nt); pushSong();
+  S.song.tracks.push(nt); if (pats) pushSong(); else pushNewTrack(nt); // new sub-patches change the song: reload then
   go(opts.patch ? { v: 'graph', id: nt.id } : { v: 'track', id: nt.id, tab: 'seq' });
   if (opts.patch) toast('An empty instrument. Add modules with “+ Add module…” and wire them into “out”. The note module gives you the pitch, gate and velocity of each note.');
   return nt;
@@ -8254,7 +8625,7 @@ function renderTrack(m, t) {
       head.append(h('button', { class: 'small', onclick: () => trackMidiDialog(t) }, 'MIDI'));
     }
     head.append(h('button', { class: 'small ghost', onclick: () => { snap(); const i = S.song.tracks.indexOf(t); const c = clone(t); c.id = t.id + '-copy'; c.name = t.name + ' copy'; const { song } = normWith(Object.assign(clone(S.song), { tracks: [...S.song.tracks.slice(0, i + 1), c, ...S.song.tracks.slice(i + 1)] })); S.song = song; pushSong(); go({ v: 'track', id: song.tracks[i + 1].id, tab }); } }, 'Duplicate'));
-    head.append(h('button', { class: 'small ghost', onclick: () => { snap(); S.song.tracks.splice(S.song.tracks.indexOf(t), 1); S.song.scenes.forEach((sc) => { delete sc.play[t.id]; if (sc.snaps) { for (const k in sc.snaps) if (k.startsWith(t.id + '/')) delete sc.snaps[k]; if (!Object.keys(sc.snaps).length) delete sc.snaps; } }); pushSong(); go({ v: 'song' }); toast('Track deleted', { label: 'Undo', fn: undo }); } }, 'Delete'));
+    head.append(h('button', { class: 'small ghost', onclick: () => { snap(); S.song.tracks.splice(S.song.tracks.indexOf(t), 1); (S.song.macroScenes || []).forEach((sc) => { delete sc.play[t.id]; }); if (S.song.macroScenes && !S.song.tracks.some((x) => x.kind === 'control')) delete S.song.macroScenes; S.song.scenes.forEach((sc) => { delete sc.play[t.id]; if (sc.snaps) { for (const k in sc.snaps) if (k.startsWith(t.id + '/')) delete sc.snaps[k]; if (!Object.keys(sc.snaps).length) delete sc.snaps; } }); pushSong(); go({ v: 'song' }); toast('Track deleted', { label: 'Undo', fn: undo }); } }, 'Delete'));
   }
   if (bus && t.id !== 'master') {
     head.append(h('span', { style: { flex: 1 } }), h('span', { class: 'hint' }, 'Return ' + t.id + ': tracks reach it with their “Send ' + t.id + '” knobs'));
@@ -8265,9 +8636,10 @@ function renderTrack(m, t) {
     m.append(h('div', { class: 'macros' }, h('div', { class: 'lbl', style: { 'margin-bottom': '4px' } }, 'Quick controls'), h('div', { class: 'knobs' }, t.macros.map((mc) => pctl(t, mc.path, mc.label)))));
   }
   if (t.kind === 'control') {
-    const tb = tab === 'targets' ? 'targets' : 'seq';
-    m.append(h('div', { class: 'tabs', role: 'tablist' }, [['seq', 'Sequence'], ['targets', 'Targets']].map(([k, l]) => h('button', { role: 'tab', class: tb === k ? 'on' : '', 'aria-selected': tb === k, onclick: () => { S.view.tab = k; render(); } }, l))));
-    if (tb === 'targets') renderTargets(m, t); else renderSeq(m, t);
+    const tb = tab === 'targets' || tab === 'patch' ? tab : 'seq';
+    m.append(macroHead(t));
+    m.append(h('div', { class: 'tabs', role: 'tablist' }, [['seq', 'Sequence'], ['patch', 'Patch'], ['targets', 'Targets (' + t.ctl.targets.length + ')']].map(([k, l]) => h('button', { role: 'tab', class: tb === k ? 'on' : '', 'aria-selected': tb === k, onclick: () => { S.view.tab = k; render(); } }, l))));
+    if (tb === 'targets') renderTargets(m, t); else if (tb === 'patch') renderMacroPatchTab(m, t); else renderSeq(m, t);
     return;
   }
   if (!bus) {
@@ -8604,22 +8976,22 @@ function renderSeq(m, t) {
     const k = newSel.value; if (!k) return; snap();
     t.patterns.push(k === 'steps' ? { len: p.len, div: p.div, notes: [] } : makePattern(t, k, p)); S.selPat[t.id] = t.patterns.length - 1; pushTrack(t, 'pats'); render();
   } }, h('option', { value: '' }, '+ New…'), PAT_KINDS.map(([k, l]) => h('option', { value: k }, l)));
-  const chips = h('div', { class: 'chips' }, t.patterns.map((pp, i) => { const kd = patKind(pp); return h('button', { class: i === pi ? 'on' : '', title: (PAT_KINDS.find((x) => x[0] === kd) || [0, 'Steps'])[1] + ' pattern' + (!S.song.scenes.length && (t.loop | 0) === i ? ' (the one this track loops)' : ''), onclick: () => { S.selPat[t.id] = i; render(); } }, (S.forced[t.id] === i || (!S.song.scenes.length && S.forced[t.id] === undefined && (t.loop | 0) === i && t.patterns.length > 1) ? '▶' : '') + String.fromCharCode(65 + i) + (PAT_MARK[kd] || '')); }),
+  const chips = h('div', { class: 'chips' }, t.patterns.map((pp, i) => { const kd = patKind(pp); return h('button', { class: i === pi ? 'on' : '', title: (PAT_KINDS.find((x) => x[0] === kd) || [0, 'Steps'])[1] + ' pattern' + (!scenesFor(t).length && (t.loop | 0) === i ? ' (the one this track loops)' : ''), onclick: () => { S.selPat[t.id] = i; render(); } }, (S.forced[t.id] === i || (!scenesFor(t).length && S.forced[t.id] === undefined && (t.loop | 0) === i && t.patterns.length > 1) ? '▶' : '') + String.fromCharCode(65 + i) + (PAT_MARK[kd] || '')); }),
     h('button', { title: 'New empty pattern', 'aria-label': 'New empty pattern', onclick: () => { snap(); t.patterns.push({ len: p.len, div: p.div, notes: [] }); S.selPat[t.id] = t.patterns.length - 1; pushTrack(t, 'pats'); render(); } }, '+'),
     newSel,
     h('button', { title: 'Duplicate this pattern', onclick: () => { snap(); t.patterns.push(clone(p)); S.selPat[t.id] = t.patterns.length - 1; pushTrack(t, 'pats'); render(); } }, '⧉'),
-    t.patterns.length > 1 ? h('button', { title: 'Delete this pattern', onclick: () => { snap(); t.patterns.splice(pi, 1); S.song.scenes.forEach((sc) => { const v = sc.play[t.id]; if (v === pi) delete sc.play[t.id]; else if (v > pi) sc.play[t.id] = v - 1; }); if ((t.loop | 0) === pi) delete t.loop; else if (t.loop > pi) t.loop--; if (!t.loop) delete t.loop; S.selPat[t.id] = 0; pushTrack(t, 'pats'); pushScenes(); render(); toast('Pattern deleted', { label: 'Undo', fn: undo }); } }, '✕') : null);
+    t.patterns.length > 1 ? h('button', { title: 'Delete this pattern', onclick: () => { snap(); t.patterns.splice(pi, 1); scenesFor(t).forEach((sc) => { const v = sc.play[t.id]; if (v === pi) delete sc.play[t.id]; else if (v > pi) sc.play[t.id] = v - 1; }); if (t.kind === 'control') pushMScenes(); if ((t.loop | 0) === pi) delete t.loop; else if (t.loop > pi) t.loop--; if (!t.loop) delete t.loop; S.selPat[t.id] = 0; pushTrack(t, 'pats'); pushScenes(); render(); toast('Pattern deleted', { label: 'Undo', fn: undo }); } }, '✕') : null);
   const changed = () => { pushTrack(t, 'pats'); };
-  const forced = S.forced[t.id] === pi, noScenes = !S.song.scenes.length, looping = noScenes && (t.loop | 0) === pi;
-  const inScenes = S.song.scenes.filter((sc) => sc.play[t.id] === pi).map((sc) => sc.name);
+  const forced = S.forced[t.id] === pi, noScenes = !scenesFor(t).length, looping = noScenes && (t.loop | 0) === pi;
+  const inScenes = scenesFor(t).filter((sc) => sc.play[t.id] === pi).map((sc) => sc.name);
   const playBtn = forced
     ? h('button', { class: 'small on', onclick: () => backToArrangement(t) }, '■ Back to the arrangement')
     : looping ? h('button', { class: 'small on', onclick: () => playPattern(t, pi) }, S.playing ? '▶ Playing' : '▶ Play')
     : h('button', { class: 'small primary', onclick: () => playPattern(t, pi) }, '▶ Play this pattern');
   const L0 = String.fromCharCode(65 + pi);
   const where = h('span', { class: 'hint' }, forced ? 'Pattern ' + L0 + ' is playing on this track whatever the scene (a live override: the song and its share link follow the scenes).'
-    : noScenes ? (looping ? 'This track loops pattern ' + L0 + '. The song has no scenes, so this is saved with it and in share links.' : 'This track loops pattern ' + String.fromCharCode(65 + (t.loop | 0)) + '. ▶ makes it loop ' + L0 + ' instead (saved with the song).')
-    : inScenes.length ? 'Used in: ' + inScenes.join(', ') : 'Not used in any scene yet (add it in Song › Arrangement).');
+    : noScenes ? (looping ? 'This track loops pattern ' + L0 + '. The song has no ' + (t.kind === 'control' ? 'macro ' : '') + 'scenes, so this is saved with it and in share links.' : 'This track loops pattern ' + String.fromCharCode(65 + (t.loop | 0)) + '. ▶ makes it loop ' + L0 + ' instead (saved with the song).')
+    : inScenes.length ? 'Used in: ' + inScenes.join(', ') : t.kind === 'control' ? 'Not used in any macro scene yet (add it in Song › Macro scenes).' : 'Not used in any scene yet (add it in Song › Arrangement).');
   const playRow = h('div', { class: 'row', style: { margin: '8px 0' } }, playBtn, where);
   const typeSel = h('select', { 'aria-label': 'Pattern type', onchange: (e) => {
     snap(); const v = e.target.value, was = patKind(p);
@@ -9954,22 +10326,23 @@ function renderFx(m, t) {
 // ------------------------------------------------------------------ graph editor
 function renderGraph(m, t, fxi) {
   if (!t) { go({ v: 'song' }); return; }
-  const isFx = fxi !== undefined;
-  const root = isFx ? t.fx[fxi] : t.inst;
+  const isCtl = fxi === 'ctl'; // a global macro's patch: value modules only, in = what the lane plays, out = the macro
+  const isFx = fxi !== undefined && !isCtl;
+  const root = isCtl ? t.ctl && t.ctl.patch : isFx ? t.fx[fxi] : t.inst;
   if (!root) { go({ v: 'track', id: t.id }); return; }
   // inside a sub-patch: S.view.sub lists the sub-patch modules we dived through
   const subPath = S.view.sub || [];
-  let g = root, prefix = isFx ? `fx/${fxi}/` : 'inst/', libName = null, owner = null;
+  let g = root, prefix = isCtl ? 'ctl/patch/' : isFx ? `fx/${fxi}/` : 'inst/', libName = null, owner = null;
   for (const nm of subPath) {
     const n = g.nodes[nm], d = libOf(n);
     if (!d) { const v = Object.assign({}, S.view); delete v.sub; go(v); return; }
     owner = n; libName = n.patch; g = d; prefix += nm + '/';
   }
   const inSub = !!libName;
-  const push = () => (inSub ? pushSong() : pushTrack(t, isFx ? 'fx' : 'inst'));
-  const here = (sub) => { const v = { v: 'graph', id: t.id, sub }; if (isFx) v.fx = fxi; return v; };
+  const push = () => (inSub ? pushSong() : isCtl ? pushTrack(t) : pushTrack(t, isFx ? 'fx' : 'inst'));
+  const here = (sub) => { const v = { v: 'graph', id: t.id, sub }; if (isFx || isCtl) v.fx = fxi; return v; };
   // inside a sub-patch everything is allowed; inlets/outlets only make sense there
-  const types = Object.keys(R.MODS).filter((k) => k !== 'sub' && (inSub || (k !== 'inlet' && k !== 'outlet' && (isFx ? k !== 'note' : k !== 'in'))));
+  const types = isCtl ? MACRO_MODS.filter((k) => R.MODS[k]) : Object.keys(R.MODS).filter((k) => k !== 'sub' && (inSub || (k !== 'inlet' && k !== 'outlet' && (isFx ? k !== 'note' : k !== 'in'))));
   // a free spot for a new module in view: no overlap with the cards already there
   const place = () => {
     const rects = [...canvas.querySelectorAll('.gnode')].map((el) => [parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0, el.offsetWidth || 270, el.offsetHeight || 160]);
@@ -10006,19 +10379,20 @@ function renderGraph(m, t, fxi) {
     g.nodes[name] = Object.assign({ type: ty, p: R.defaults(R.MODS[ty].params) }, place());
     push(); render(); toast('Added ' + name + '. Tap an output dot, then an input dot, to connect it.');
   } }, h('option', { value: '' }, '+ Add module…'), ['source', 'mod', 'math', 'process', 'fx', 'io'].map((c) => h('optgroup', { label: { source: 'Sound sources', mod: 'Modulation & clocks', math: 'Math & logic', process: 'Filters & processing', fx: 'Time, pitch & stereo', io: inSub ? 'In / out (inlets and outlets are this sub-patch’s sockets)' : 'In / out' }[c] }, types.filter((k) => R.MODS[k].cat === c).map((k) => h('option', { value: k }, k + ' — ' + R.MODS[k].desc.split(/[.:]/)[0])))),
-    h('optgroup', { label: 'Sub-patches (reusable)' },
+    isCtl ? null : h('optgroup', { label: 'Sub-patches (reusable)' },
       Object.keys(S.song.patches || {}).filter((k) => k !== libName && !(libName && patchContains(k, libName))).map((k) => h('option', { value: 'lib:' + k }, k + ' — ' + (S.song.patches[k].label || 'sub-patch') + ' (this song)')),
       L.PATCH_NAMES.filter((k) => !(S.song.patches && S.song.patches[k])).map((k) => h('option', { value: 'builtin:' + k }, k + ' — ' + L.PATCHES[k].label)),
       h('option', { value: 'newsub' }, 'New empty sub-patch')));
   const selB = h('button', { class: 'small' + (S.selMode ? ' on' : ''), 'aria-label': 'Select modules to group', onclick: () => { S.selMode = !S.selMode; S.sel = new Set(); render(); } }, S.selMode ? 'Cancel select' : 'Select…');
-  const title = inSub ? (g.label || libName) + ' (sub-patch “' + libName + '”)' : isFx ? (root.label || 'Custom effect') : t.name + ' sound';
+  const title = inSub ? (g.label || libName) + ' (sub-patch “' + libName + '”)' : isCtl ? 'Macro “' + t.name + '” patch' : isFx ? (root.label || 'Custom effect') : t.name + ' sound';
   m.append(h('div', { class: 'sec-h' }, h('h2', null, title), add, selB,
     h('button', { class: 'small', onclick: () => { snap(); for (const n in g.nodes) { delete g.nodes[n].x; delete g.nodes[n].y; } save(); render(); } }, 'Tidy layout'),
     h('button', { class: 'small', 'aria-label': 'Zoom out', onclick: () => { S.zoom = clamp(S.zoom - 0.15, 0.35, 1.3); render(); } }, '−'),
     h('button', { class: 'small', 'aria-label': 'Zoom in', onclick: () => { S.zoom = clamp(S.zoom + 0.15, 0.35, 1.3); render(); } }, '+'),
-    isFx ? null : h('button', { class: 'small', onclick: async () => { await ensureAudio(); send({ t: 'note', id: t.id, n: t.patterns && t.patterns[0] && t.patterns[0].notes[0] ? t.patterns[0].notes[0].n : t.kind === 'drum' ? 36 : 60, v: 0.9, dur: 0.5 }); } }, 'Audition'),
-    inSub ? null : isFx ? h('button', { class: 'small', onclick: () => saveEffect(root) }, 'Save to My effects') : h('button', { class: 'small', onclick: () => saveInstrument(t) }, 'Save to My instruments')));
-  if (!inSub) m.append(macroRow(t, root, isFx ? 'fx/' + fxi + '/' : 'inst/', { add: true, title: true }));
+    isFx || isCtl ? null : h('button', { class: 'small', onclick: async () => { await ensureAudio(); send({ t: 'note', id: t.id, n: t.patterns && t.patterns[0] && t.patterns[0].notes[0] ? t.patterns[0].notes[0].n : t.kind === 'drum' ? 36 : 60, v: 0.9, dur: 0.5 }); } }, 'Audition'),
+    inSub || isCtl ? null : isFx ? h('button', { class: 'small', onclick: () => saveEffect(root) }, 'Save to My effects') : h('button', { class: 'small', onclick: () => saveInstrument(t) }, 'Save to My instruments')));
+  if (isCtl) m.append(macroHead(t), h('p', { class: 'hint' }, 'in = what the macro’s sequence plays (1 while nothing plays). out = the macro, kept between 0 and 1, then times its level knob. Value modules only: LFOs, random, steps, clocks, math, slew.'));
+  else if (!inSub) m.append(macroRow(t, root, isFx ? 'fx/' + fxi + '/' : 'inst/', { add: true, title: true }));
   if (S.selMode) {
     const nsel = S.sel ? S.sel.size : 0;
     m.append(h('div', { class: 'row selbar' }, h('span', { class: 'hint', style: { flex: 1 } }, nsel ? nsel + ' selected. Group them into one reusable sub-patch:' : 'Tap module titles to select them.'),
