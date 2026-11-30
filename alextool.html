@@ -458,6 +458,16 @@ table.arr tr.pend td.sname input { border-style: dashed; border-color: var(--mod
 table.marr tr.cur td.sname input { border-color: var(--mod); }
 .mgo { min-width: 30px; min-height: 30px; padding: 0 6px; margin-right: 4px; background: none; border: 1px solid var(--line); border-radius: var(--r2); color: var(--dim); }
 .marr tr.cur .mgo { color: var(--mod); border-color: var(--mod); }
+/* the sample editor: slices & warp */
+.dlg.wide { width: min(1100px, 100%); }
+.sed-c { display: block; width: 100%; height: 190px; border: 1px solid var(--line); border-radius: var(--r2); touch-action: none; cursor: crosshair; }
+.sed-ov { display: block; width: 100%; height: 30px; margin-top: 6px; border: 1px solid var(--line); border-radius: var(--r2); touch-action: none; cursor: pointer; }
+.sed .tabs { margin-bottom: 8px; }
+canvas.wave-edit { cursor: zoom-in; }
+/* file pickers: a real input under a button-looking label (iOS opens its file browser only from a direct tap) */
+.vh-file { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+.filebtn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: var(--r2); background: var(--accent); color: var(--ink); font-weight: 700; cursor: pointer; overflow: hidden; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 0; }
 </style><style id="usercss"></style>
 </head><body>
 <header id="top"></header>
@@ -506,7 +516,7 @@ table.marr tr.cur td.sname input { border-color: var(--mod); }
 <tr><td><code>midi</code></td><td><code>{out: true, ch: 1-16, local: true|false, from: "input name", inCh: 0|1-16, mon: "auto"|"in"|"off"}</code>: send this track's notes to the MIDI output (<code>local:false</code> silences the built-in sound), and choose what plays it live: <code>from</code> = one MIDI input by name, or <code>"Computer keyboard"</code> (left out = every input), <code>inCh</code> = one channel (0 = any), <code>mon</code> = <code>auto</code> plays it while the track is armed, <code>in</code> always, <code>off</code> never. A modulation lane can send MIDI CC with the target path <code>midi/cc/&lt;channel&gt;/&lt;number&gt;</code> (values 0–127). MIDI ports, clock sync and controller mappings belong to the user's device and live in the MIDI dialog, not in the song.</td></tr>
 </table>
 <h2>Samples</h2>
-<p>The <code>sampler</code> and <code>grain</code> modules play samples by name. Built-in samples the rig renders itself: <code>@break</code> (a 1-bar breakbeat at 168 bpm, ideal for <code>slices: 16</code>) and <code>@chord</code> (a 4-second D minor 9 pad). Other names refer to audio the user has loaded into their browser, so ask which sample names they have (the AI brief from Menu lists them) or tell them which file to load and what to call it. Slicing: with <code>slices: N</code> the note <code>root</code> plays slice 1, root+1 plays slice 2, and so on. Use <code>mode:"oneshot"</code> for drums. Wire both channels: <code>"smp -> out", "smp.r -> out.r"</code>.</p>
+<p>The <code>sampler</code> and <code>grain</code> modules play samples by name. Built-in samples the rig renders itself: <code>@break</code> (a 1-bar breakbeat at 168 bpm, ideal for <code>slices: 16</code>) and <code>@chord</code> (a 4-second D minor 9 pad). Other names refer to audio the user has loaded into their browser, so ask which sample names they have (the AI brief from Menu lists them) or tell them which file to load and what to call it. Slicing: with <code>slices: N</code> the note <code>root</code> plays slice 1, root+1 plays slice 2, and so on. Use <code>mode:"oneshot"</code> for drums. <b>Slice points</b> anywhere: <code>cuts: [0.12, 0.31, 0.5]</code> on the sampler (fractions of the whole sample, 0–1) replaces the even split; the slices run from <code>start</code> to the first point, point to point, then to <code>end</code>, and <code>slices</code> should be their count. <b>Warp</b> fits the sample to the tempo: <code>beats</code> = how many beats <code>start</code>…<code>end</code> lasts, and <code>warp</code> = <code>off</code> (as recorded), <code>repitch</code> (speeds up and slows down with the song, pitch and all, like a turntable), <code>beats</code> (each slice at its own pitch, cut short when the song is faster, gaps when slower) or <code>stretch</code> (keeps the pitch at any tempo; <code>grain</code> ms sets its smoothness; with <code>track: "on"</code> notes transpose without changing the length). <b>Warp markers</b> <code>warps: [[0.24, 1], [0.5, 2.25]]</code> pin a moment of the sample (a fraction) to a beat within <code>start</code>…<code>end</code> (start = beat 0, end = <code>beats</code>), straight lines in between, to straighten a loop that drifts. Example: <code>{"type": "sampler", "sample": "@break", "mode": "oneshot", "slices": 4, "cuts": [0.25, 0.37, 0.62], "warp": "stretch", "beats": 4, "warps": [[0.37, 1.5]]}</code>. In the page: tap the sampler's waveform (or Edit slices &amp; warp…) for a big zoomable view: tap to add a slice point, tap one to remove it, drag to move it, Slice at hits / Even slices; on Warp, tap to pin a marker, drag it onto the beat it should land on. Wire both channels: <code>"smp -> out", "smp.r -> out.r"</code>.</p>
 <h2>Wires</h2>
 <p><code>"from.port -> to.port"</code>. Ports can be left out: the output defaults to the first output (usually <code>out</code>) and the input to the first input. Inputs add up. Feedback loops are allowed (one-sample delay). Signals are plain numbers: audio is about ±1; <code>pitch</code>/<code>cut</code>/<code>time</code>/<code>rate</code>/<code>drive</code> inputs take <b>octaves</b>; <code>pm</code> takes cycles; <code>cv</code>/<code>amp</code> multiply.</p>
 <p><b>Knobs as inputs</b>: a wire can also go into any knob or menu of a module (<code>"lfo -> osc.level"</code>, <code>"seq -> osc.wave"</code>, <code>"env -> sub1.decay"</code> for a sub-patch box knob). The signal turns the knob from where it is set: +1 = its whole range up, −1 = down, along the knob's own curve (so on a Hz or time knob, steps are musical); a menu steps through its choices. List knobs you want shown as sockets in the module's <code>inputs</code>, e.g. <code>"osc": {"type": "osc", "inputs": ["level", "wave"]}</code> (wired knobs show anyway). Each voice gets its own copy, so per-note modulation works.</p>
@@ -594,7 +604,7 @@ table.marr tr.cur td.sname input { border-color: var(--mod); }
 <p>Any path below can be automated. <code>track/play</code> is a pattern launch: the index of the pattern to play from that point on (<code>-1</code> = the scene's own). Use <code>ramp</code> for one simple sweep and <code>auto</code> for curves, steps and recorded takes.</p>
 <p><b>Paths</b>: <code>bpm</code>, <code>swing</code>, <code>midi/cc/ch/cc</code>, <code>track/mix/vol|pan|mute|solo</code>, <code>track/play</code> (pattern launch, for automation), <code>track/send/A</code>, <code>track/inst/node/param</code>, <code>track/fx/index/param</code>, <code>track/fx/index/node/param</code> (custom effect), <code>track/fx/index/on</code>, <code>track/gen/index/density</code> (dice), <code>track/pat/index/change</code> (Turing, Cartesian and cells knobs), <code>track/pat/index/hits/row</code>, <code>…/rot/row</code>, <code>…/acc/row</code> (Euclidean rows); inside sub-patches <code>track/inst/sub/knob</code> or <code>track/inst/sub/inner/param</code>. Returns and master use their ids (<code>A</code>, <code>B</code>, <code>master</code>) as the track.</p>
 <h2>Modules (patch building blocks)</h2>
-<table><tr><th>type</th><th>what it does</th><th>inputs</th><th>outputs</th><th>params</th></tr><tr><td><b>note</b></td><td>The played note: pitch (octaves from C4), velocity 0..1, gate 0/1, trig (a one-sample pulse at each note), rand (a new random value −1..1 per note) and voice (which voice plays, 0, 1, 2…).</td><td>—</td><td>pitch, vel, gate, trig, rand, voice</td><td>—</td></tr><tr><td><b>osc</b></td><td>Oscillator. Follows the note pitch × ratio unless hz &gt; 0. pitch input = octaves, pm = phase mod (1 = one cycle), sync = hard sync (restarts on each rise), pw = pulse-width modulation.</td><td>pitch, pm, amp, sync, pw</td><td>out</td><td><code>wave</code> sine | tri | saw | square | pulse (default sine)<br><code>oct</code> -4…4 oct (default 0)<br><code>ratio</code> 0.125…16 × (default 1)<br><code>fine</code> -100…100 ct (default 0)<br><code>hz</code> 0…8000 Hz (default 0)<br><code>pw</code> 0.05…0.95 (default 0.5)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>op</b></td><td>FM operator: sine + its own ADSR + self-feedback. Chain ops into each other's pm input to build FM algorithms.</td><td>pm, pitch, amp</td><td>out</td><td><code>ratio</code> 0.125…32 × (default 1)<br><code>fine</code> -100…100 ct (default 0)<br><code>hz</code> 0…8000 Hz (default 0)<br><code>level</code> 0…1 (default 0.5)<br><code>a</code> 0.0005…10 s (default 0.002)<br><code>d</code> 0.001…10 s (default 0.4)<br><code>s</code> 0…1 (default 0.6)<br><code>r</code> 0.001…10 s (default 0.3)<br><code>fb</code> 0…1 (default 0)<br><code>vel</code> 0…1 (default 0.5)<br><code>mode</code> adsr | ad (default adsr)</td></tr><tr><td><b>noise</b></td><td>Noise generator (white, pink, brown).</td><td>amp</td><td>out</td><td><code>color</code> white | pink | brown (default white)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>env</b></td><td>Envelope triggered by each note. adsr follows the gate; ad ignores note length (drums). A trig input restarts it from inside the patch (its level is the gate).</td><td>trig</td><td>out</td><td><code>mode</code> adsr | ad (default adsr)<br><code>a</code> 0.0005…10 s (default 0.005)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0.5)<br><code>r</code> 0.001…10 s (default 0.3)<br><code>amt</code> -8…8 (default 1)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>lfo</b></td><td>Low frequency oscillator, bipolar ±amt. sync locks it to the tempo; retrig restarts it on each note.</td><td>rate</td><td>out</td><td><code>shape</code> sine | tri | saw | ramp | square | s&amp;h | smooth (default sine)<br><code>rate</code> 0.01…40 Hz (default 1)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default off)<br><code>amt</code> -8…8 (default 1)<br><code>offset</code> -8…8 (default 0)<br><code>retrig</code> free | note (default free)</td></tr><tr><td><b>filter</b></td><td>State-variable filter. cut input = octaves of cutoff modulation. key = keyboard tracking. Built-in envelope: env = how many octaves each note opens the cutoff (negative closes it), shaped by a d s r; vel = velocity sensitivity.</td><td>in, cut</td><td>out</td><td><code>mode</code> lp | bp | hp | notch (default lp)<br><code>cut</code> 20…20000 Hz (default 1200)<br><code>res</code> 0…1 (default 0.2)<br><code>key</code> 0…1 (default 0)<br><code>drive</code> 1…10 (default 1)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>vca</b></td><td>Amplifier: out = in × cv × gain (cv counts as 1 when unpatched). Patch audio into cv for ring mod.</td><td>in, cv</td><td>out</td><td><code>gain</code> 0…4 (default 1)<br><code>bias</code> -1…1 (default 0)</td></tr><tr><td><b>mix</b></td><td>Four-input mixer.</td><td>a, b, c, d</td><td>out</td><td><code>a</code> 0…2 (default 1)<br><code>b</code> 0…2 (default 1)<br><code>c</code> 0…2 (default 1)<br><code>d</code> 0…2 (default 1)</td></tr><tr><td><b>shape</b></td><td>Waveshaper: tanh saturation, wavefolder, hard clip, sine shaper, bit crush.</td><td>in, drive</td><td>out</td><td><code>mode</code> tanh | fold | clip | sine | crush (default tanh)<br><code>drive</code> 1…40 (default 2)<br><code>bias</code> -1…1 (default 0)<br><code>level</code> 0…2 (default 0.8)</td></tr><tr><td><b>delay</b></td><td>Mono delay line with feedback and damping (build combs, flangers, Karplus strings). time input = octaves.</td><td>in, time</td><td>out</td><td><code>time</code> 0.1…2000 ms (default 250)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default off)<br><code>track</code> off | on (default off)<br><code>fb</code> 0…0.999 (default 0.3)<br><code>damp</code> 100…20000 Hz (default 8000)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>follow</b></td><td>Envelope follower: turns the loudness of a signal into a control signal.</td><td>in</td><td>out</td><td><code>att</code> 0.0005…1 s (default 0.005)<br><code>rel</code> 0.001…4 s (default 0.2)<br><code>gain</code> 0…8 (default 1)</td></tr><tr><td><b>slew</b></td><td>Slew limiter / lag: smooths jumps (portamento for control signals).</td><td>in</td><td>out</td><td><code>time</code> 0.0005…5 s (default 0.05)</td></tr><tr><td><b>const</b></td><td>A constant value (offsets, fixed modulation).</td><td>—</td><td>out</td><td><code>value</code> -8…8 (default 1)</td></tr><tr><td><b>smpwave</b></td><td>Sample wavetable: a slice of a sample becomes the waveform of a tuned oscillator. pos picks where in the sample the slice sits (0–1), scan drifts it through the sample (slowly = melting, negative = backwards), size is how long the slice is (its timbre), smooth closes the loop seam. pm = phase modulation in cycles (FM), amp multiplies (AM), pos adds to the position.</td><td>pitch, pos, pm, amp</td><td>out</td><td><code>sample</code> sample name (e.g. @break)<br><code>pos</code> 0…1 (default 0.2)<br><code>scan</code> -0.25…0.25 (default 0.01)<br><code>size</code> 64…8192 smp (default 1024)<br><code>smooth</code> 0…0.5 (default 0.15)<br><code>retrig</code> free | note (default free)<br><code>oct</code> -4…4 oct (default 0)<br><code>fine</code> -100…100 ct (default 0)<br><code>hz</code> 0…8000 Hz (default 0)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>trackin</b></td><td>Track input: the sound of another track, after its effects and before its fader (so a muted track still comes through). In a custom effect it reads the same channel, in a sound both mixed. For vocoders, sidechains and cross-modulation; it arrives one sample late.</td><td>—</td><td>out</td><td><code>src</code> track id<br><code>gain</code> 0…4 (default 1)</td></tr><tr><td><b>sampler</b></td><td>Sample player. Plays the note relative to root, or picks a slice when slices &gt; 0 (chop: slice 0 = root note, next note = next slice). out = left/mono, r = right.</td><td>pitch, pos, amp</td><td>out, r</td><td><code>sample</code> sample name (e.g. @break)<br><code>root</code> 0…127 note (default 60)<br><code>tune</code> -24…24 st (default 0)<br><code>start</code> 0…1 (default 0)<br><code>end</code> 0…1 (default 1)<br><code>slices</code> 0…64 (default 0)<br><code>loop</code> off | fwd | pingpong (default off)<br><code>mode</code> gate | oneshot (default gate)<br><code>reverse</code> off | on (default off)<br><code>track</code> on | off (default on)<br><code>rel</code> 0.002…5 s (default 0.02)<br><code>level</code> 0…2 (default 0.9)</td></tr><tr><td><b>grain</b></td><td>Granular player: sprays short windowed grains from a sample. pos/size/density/spray shape the cloud; scan moves through the sample. out = left, r = right.</td><td>pitch, pos, amp</td><td>out, r</td><td><code>sample</code> sample name (e.g. @break)<br><code>pos</code> 0…1 (default 0.3)<br><code>scan</code> -2…2 (default 0)<br><code>spray</code> 0…1 (default 0.05)<br><code>size</code> 5…1000 ms (default 90)<br><code>density</code> 1…120 Hz (default 25)<br><code>root</code> 0…127 note (default 60)<br><code>track</code> on | off (default on)<br><code>tune</code> -24…24 st (default 0)<br><code>detune</code> 0…12 st (default 0)<br><code>reverse</code> 0…1 (default 0)<br><code>width</code> 0…1 (default 0.6)<br><code>level</code> 0…2 (default 0.8)</td></tr><tr><td><b>supersaw</b></td><td>Supersaw: up to 9 detuned saws (JP-8000 style), spread in stereo. out = left, r = right.</td><td>pitch</td><td>out, r</td><td><code>voices</code> 1…9 (default 7)<br><code>detune</code> 0…1 (default 0.35)<br><code>mix</code> 0…1 (default 0.7)<br><code>width</code> 0…1 (default 0.8)<br><code>oct</code> -4…4 oct (default 0)<br><code>fine</code> -100…100 ct (default 0)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>wavetable</b></td><td>Wavetable oscillator morphing sine → triangle → saw → square → narrow pulse with pos (input adds to it).</td><td>pitch, pos, pm</td><td>out</td><td><code>pos</code> 0…1 (default 0.5)<br><code>oct</code> -4…4 oct (default 0)<br><code>ratio</code> 0.125…16 × (default 1)<br><code>fine</code> -100…100 ct (default 0)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>dahdsr</b></td><td>Envelope with delay and hold stages; loop on makes it repeat like an LFO while the gate is held. trig input restarts it (and its level is the gate).</td><td>trig</td><td>out</td><td><code>delay</code> 0…4 s (default 0)<br><code>a</code> 0.0005…10 s (default 0.01)<br><code>hold</code> 0…4 s (default 0)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0.6)<br><code>r</code> 0.001…10 s (default 0.4)<br><code>loop</code> off | on (default off)<br><code>amt</code> -8…8 (default 1)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>random</b></td><td>Random source: smooth or stepped random, a random walk, or the chaotic logistic map. New values at rate/sync, or on each trig.</td><td>rate, trig</td><td>out</td><td><code>mode</code> smooth | step | walk | chaos (default smooth)<br><code>rate</code> 0.01…50 Hz (default 2)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default off)<br><code>amt</code> -8…8 (default 1)<br><code>offset</code> -8…8 (default 0)<br><code>chaos</code> 3.4…4 (default 3.9)</td></tr><tr><td><b>stepseq</b></td><td>A little step sequencer inside the patch: up to 16 values, clocked by the tempo (sync), a rate, or a clock input. amt scales the output.</td><td>clock, reset</td><td>out, gate, trig</td><td><code>len</code> 1…16 (default 8)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default 1/16)<br><code>rate</code> 0.1…50 Hz (default 4)<br><code>glide</code> 0…1 (default 0)<br><code>amt</code> -8…8 (default 1)<br><code>s1</code> -1…1 (default 0)<br><code>s2</code> -1…1 (default 0)<br><code>s3</code> -1…1 (default 0)<br><code>s4</code> -1…1 (default 0)<br><code>s5</code> -1…1 (default 0)<br><code>s6</code> -1…1 (default 0)<br><code>s7</code> -1…1 (default 0)<br><code>s8</code> -1…1 (default 0)<br><code>s9</code> -1…1 (default 0)<br><code>s10</code> -1…1 (default 0)<br><code>s11</code> -1…1 (default 0)<br><code>s12</code> -1…1 (default 0)<br><code>s13</code> -1…1 (default 0)<br><code>s14</code> -1…1 (default 0)<br><code>s15</code> -1…1 (default 0)<br><code>s16</code> -1…1 (default 0)</td></tr><tr><td><b>clock</b></td><td>Pulse clock locked to the tempo (sync) or free (rate). gate is a square wave, trig a one-sample pulse.</td><td>rate, reset</td><td>gate, trig</td><td><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default 1/16)<br><code>rate</code> 0.1…50 Hz (default 4)<br><code>width</code> 0.01…0.99 (default 0.5)</td></tr><tr><td><b>divider</b></td><td>Clock divider: passes every Nth rising edge (offset shifts which one).</td><td>in, reset</td><td>gate, trig</td><td><code>div</code> 1…32 (default 2)<br><code>offset</code> 0…31 (default 0)</td></tr><tr><td><b>sh</b></td><td>Sample &amp; hold: grabs the input on each rising edge of trig (or at each new note when trig is not patched).</td><td>in, trig</td><td>out</td><td>—</td></tr><tr><td><b>scale</b></td><td>Attenuverter: out = in × gain + offset (negative gain inverts).</td><td>in</td><td>out</td><td><code>gain</code> -8…8 (default 1)<br><code>offset</code> -8…8 (default 0)</td></tr><tr><td><b>fn</b></td><td>One-input function: abs, half-rectify, invert, sign, square, square root, 2^x (octaves → ratio), log2, floor, fold into ±1, wrap into 0..1.</td><td>in</td><td>out</td><td><code>op</code> abs | half-rectify | invert | sign | square | sqrt | exp2 | log2 | floor | fold | wrap (default abs)</td></tr><tr><td><b>math</b></td><td>Two-input math: add, subtract, multiply, min, max, average, difference, divide. b is the knob when unpatched.</td><td>a, b</td><td>out</td><td><code>op</code> add | subtract | multiply | min | max | average | difference | divide (default add)<br><code>b</code> -8…8 (default 0)</td></tr><tr><td><b>compare</b></td><td>Comparator: gate is 1 while in is above the threshold (or the ref input), with hysteresis. trig pulses on each rise.</td><td>in, ref</td><td>gate, inv, trig</td><td><code>thresh</code> -8…8 (default 0)<br><code>hyst</code> 0…1 (default 0.01)</td></tr><tr><td><b>quant</b></td><td>Pitch quantiser: snaps a pitch signal (octaves) to a scale. "song" uses the song scale. absolute mode adds the note pitch first, so the result is in key whatever note plays.</td><td>in</td><td>out</td><td><code>scale</code> song | chromatic | major | minor | major pentatonic | minor pentatonic | dorian | phrygian | lydian | mixolydian | harmonic minor | whole tone | blues | fifths (default song)<br><code>root</code> 0…11 (default 0)<br><code>mode</code> absolute | relative (default absolute)</td></tr><tr><td><b>xfade</b></td><td>Crossfader between a and b; pos input adds to the knob. equal power keeps loudness steady.</td><td>a, b, pos</td><td>out</td><td><code>pos</code> 0…1 (default 0.5)<br><code>mode</code> linear | equal power (default linear)</td></tr><tr><td><b>ladder</b></td><td>Moog-style 4-pole ladder filter with saturating feedback: warm, squelchy, self-oscillates near res 1. Built-in envelope: env = octaves each note opens the cutoff, shaped by a d s r; vel = velocity sensitivity.</td><td>in, cut</td><td>out</td><td><code>mode</code> lp24 | lp12 | bp | hp (default lp24)<br><code>cut</code> 20…20000 Hz (default 800)<br><code>res</code> 0…1.1 (default 0.4)<br><code>drive</code> 1…10 (default 1.5)<br><code>key</code> 0…1 (default 0)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>formant</b></td><td>Vowel (formant) filter: three resonances morphing through a e i o u. shift moves all formants by octaves. Built-in envelope: env = octaves each note shifts the formants (a talking “wow”), shaped by a d s r.</td><td>in, vowel</td><td>out</td><td><code>vowel</code> 0…4 (default 0)<br><code>shift</code> -1…1 oct (default 0)<br><code>res</code> 0…1 (default 0.6)<br><code>mix</code> 0…1 (default 1)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>reson</b></td><td>Resonator bank: four tuned resonances (harmonic, bar, bell or glass ratios) that ring when struck. Feed it a short noise burst for mallets and bells.</td><td>in, pitch</td><td>out</td><td><code>tune</code> harmonic | bar | bell | glass (default harmonic)<br><code>decay</code> 0.02…10 s (default 1.2)<br><code>bright</code> 0…1 (default 0.5)<br><code>track</code> on | off (default on)<br><code>hz</code> 20…5000 Hz (default 220)<br><code>level</code> 0…2 (default 0.5)</td></tr><tr><td><b>onepole</b></td><td>Gentle one-pole low- or high-pass (6 dB/oct) tone control. cut input = octaves. Built-in envelope: env = octaves each note moves the cutoff, shaped by a d s r.</td><td>in, cut</td><td>out</td><td><code>mode</code> lp | hp (default lp)<br><code>cut</code> 20…20000 Hz (default 2000)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>apf</b></td><td>First-order all-pass: shifts phase around freq without changing level. Chain a few, sweep freq with an LFO and mix with the dry signal for a phaser.</td><td>in, freq</td><td>out</td><td><code>freq</code> 20…20000 Hz (default 1000)</td></tr><tr><td><b>diffuser</b></td><td>Schroeder all-pass diffuser (delay + feedback/feedforward): the building block of reverbs. Chain 3–6 with different times.</td><td>in, time</td><td>out</td><td><code>time</code> 0.5…100 ms (default 12)<br><code>g</code> -0.95…0.95 (default 0.6)</td></tr><tr><td><b>dcblock</b></td><td>Removes DC offset (very low frequencies), useful after asymmetric distortion or feedback.</td><td>in</td><td>out</td><td>—</td></tr><tr><td><b>eqband</b></td><td>One parametric EQ band (bell). freq input = octaves. Built-in envelope: env = octaves each note sweeps the band, shaped by a d s r.</td><td>in, freq</td><td>out</td><td><code>freq</code> 20…20000 Hz (default 1000)<br><code>gain</code> -24…24 dB (default 6)<br><code>q</code> 0.2…12 (default 1)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>crush</b></td><td>Bit depth and sample-rate reducer.</td><td>in</td><td>out</td><td><code>bits</code> 1…16 bit (default 8)<br><code>down</code> 1…64 × (default 4)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>comp</b></td><td>Compressor. Patch a signal into side to duck one sound with another (sidechain).</td><td>in, side</td><td>out, gr</td><td><code>thresh</code> -60…0 dB (default -18)<br><code>ratio</code> 1…20 :1 (default 4)<br><code>att</code> 0.1…100 ms (default 5)<br><code>rel</code> 10…2000 ms (default 120)<br><code>makeup</code> 0…24 dB (default 0)</td></tr><tr><td><b>gate</b></td><td>Noise gate: silences the signal below the threshold. A key input opens it from another signal (trance gate, gated reverb).</td><td>in, key</td><td>out</td><td><code>thresh</code> -80…0 dB (default -40)<br><code>att</code> 0.1…50 ms (default 1)<br><code>rel</code> 5…2000 ms (default 80)<br><code>floor</code> -80…0 dB (default -80)</td></tr><tr><td><b>pitchshift</b></td><td>Pitch shifter (two crossfading delay heads). semis input adds semitones. Put it in a delay feedback loop for shimmer.</td><td>in, semis</td><td>out</td><td><code>semis</code> -24…24 st (default 12)<br><code>window</code> 10…250 ms (default 70)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>freeze</b></td><td>Freeze / looper: while frozen (knob or a gate on freeze) it loops the last len ms; otherwise it passes the input.</td><td>in, freeze</td><td>out</td><td><code>freeze</code> off | on (default off)<br><code>len</code> 20…4000 ms (default 400)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>reverse</b></td><td>Reverse delay: plays the last len ms backwards, chunk by chunk, with smooth overlaps. fb feeds it back for washes.</td><td>in</td><td>out</td><td><code>len</code> 50…2000 ms (default 300)<br><code>fb</code> 0…0.9 (default 0)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>stereo</b></td><td>Stereo view inside custom effects (which run once per channel): mid = (this + other)/2, side = (this − other)/2, other channel input, other channel output (last sample), and side sign (+1 left, −1 right). mid + side × width = a stereo-width control.</td><td>—</td><td>mid, side, other, prev, sign</td><td>—</td></tr><tr><td><b>pan</b></td><td>Pan inside custom effects: turns this channel down as the signal moves to the other side (−1 left … +1 right). pan input adds to the knob.</td><td>in, pan</td><td>out</td><td><code>pan</code> -1…1 (default 0)</td></tr><tr><td><b>inlet</b></td><td>Sub-patch input: each inlet becomes an input socket on the sub-patch box, named after this module. value is used when nothing is plugged in from outside.</td><td>in</td><td>out</td><td><code>value</code> -10…10 (default 0)</td></tr><tr><td><b>outlet</b></td><td>Sub-patch output: each outlet becomes an output socket on the sub-patch box, named after this module.</td><td>in</td><td>out</td><td>—</td></tr><tr><td><b>sub</b></td><td>Sub-patch: a reusable patch from the song’s patch library, used like one module.</td><td>—</td><td>—</td><td>—</td></tr><tr><td><b>in</b></td><td>Effect input (only inside custom effect graphs).</td><td>—</td><td>out</td><td>—</td></tr><tr><td><b>out</b></td><td>Output of the graph. In an instrument it is the voice output (with pan). Patch a right channel into r for stereo. vel = how much the note velocity sets the loudness (0 = not at all; velocity 0.8 always plays at the level set, accents louder, ghost notes softer).</td><td>in, pan, r</td><td>—</td><td><code>level</code> 0…2 (default 0.8)<br><code>pan</code> -1…1 (default 0)<br><code>vel</code> 0…1 (default 0.7)</td></tr></table>
+<table><tr><th>type</th><th>what it does</th><th>inputs</th><th>outputs</th><th>params</th></tr><tr><td><b>note</b></td><td>The played note: pitch (octaves from C4), velocity 0..1, gate 0/1, trig (a one-sample pulse at each note), rand (a new random value −1..1 per note) and voice (which voice plays, 0, 1, 2…).</td><td>—</td><td>pitch, vel, gate, trig, rand, voice</td><td>—</td></tr><tr><td><b>osc</b></td><td>Oscillator. Follows the note pitch × ratio unless hz &gt; 0. pitch input = octaves, pm = phase mod (1 = one cycle), sync = hard sync (restarts on each rise), pw = pulse-width modulation.</td><td>pitch, pm, amp, sync, pw</td><td>out</td><td><code>wave</code> sine | tri | saw | square | pulse (default sine)<br><code>oct</code> -4…4 oct (default 0)<br><code>ratio</code> 0.125…16 × (default 1)<br><code>fine</code> -100…100 ct (default 0)<br><code>hz</code> 0…8000 Hz (default 0)<br><code>pw</code> 0.05…0.95 (default 0.5)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>op</b></td><td>FM operator: sine + its own ADSR + self-feedback. Chain ops into each other's pm input to build FM algorithms.</td><td>pm, pitch, amp</td><td>out</td><td><code>ratio</code> 0.125…32 × (default 1)<br><code>fine</code> -100…100 ct (default 0)<br><code>hz</code> 0…8000 Hz (default 0)<br><code>level</code> 0…1 (default 0.5)<br><code>a</code> 0.0005…10 s (default 0.002)<br><code>d</code> 0.001…10 s (default 0.4)<br><code>s</code> 0…1 (default 0.6)<br><code>r</code> 0.001…10 s (default 0.3)<br><code>fb</code> 0…1 (default 0)<br><code>vel</code> 0…1 (default 0.5)<br><code>mode</code> adsr | ad (default adsr)</td></tr><tr><td><b>noise</b></td><td>Noise generator (white, pink, brown).</td><td>amp</td><td>out</td><td><code>color</code> white | pink | brown (default white)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>env</b></td><td>Envelope triggered by each note. adsr follows the gate; ad ignores note length (drums). A trig input restarts it from inside the patch (its level is the gate).</td><td>trig</td><td>out</td><td><code>mode</code> adsr | ad (default adsr)<br><code>a</code> 0.0005…10 s (default 0.005)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0.5)<br><code>r</code> 0.001…10 s (default 0.3)<br><code>amt</code> -8…8 (default 1)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>lfo</b></td><td>Low frequency oscillator, bipolar ±amt. sync locks it to the tempo; retrig restarts it on each note.</td><td>rate</td><td>out</td><td><code>shape</code> sine | tri | saw | ramp | square | s&amp;h | smooth (default sine)<br><code>rate</code> 0.01…40 Hz (default 1)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default off)<br><code>amt</code> -8…8 (default 1)<br><code>offset</code> -8…8 (default 0)<br><code>retrig</code> free | note (default free)</td></tr><tr><td><b>filter</b></td><td>State-variable filter. cut input = octaves of cutoff modulation. key = keyboard tracking. Built-in envelope: env = how many octaves each note opens the cutoff (negative closes it), shaped by a d s r; vel = velocity sensitivity.</td><td>in, cut</td><td>out</td><td><code>mode</code> lp | bp | hp | notch (default lp)<br><code>cut</code> 20…20000 Hz (default 1200)<br><code>res</code> 0…1 (default 0.2)<br><code>key</code> 0…1 (default 0)<br><code>drive</code> 1…10 (default 1)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>vca</b></td><td>Amplifier: out = in × cv × gain (cv counts as 1 when unpatched). Patch audio into cv for ring mod.</td><td>in, cv</td><td>out</td><td><code>gain</code> 0…4 (default 1)<br><code>bias</code> -1…1 (default 0)</td></tr><tr><td><b>mix</b></td><td>Four-input mixer.</td><td>a, b, c, d</td><td>out</td><td><code>a</code> 0…2 (default 1)<br><code>b</code> 0…2 (default 1)<br><code>c</code> 0…2 (default 1)<br><code>d</code> 0…2 (default 1)</td></tr><tr><td><b>shape</b></td><td>Waveshaper: tanh saturation, wavefolder, hard clip, sine shaper, bit crush.</td><td>in, drive</td><td>out</td><td><code>mode</code> tanh | fold | clip | sine | crush (default tanh)<br><code>drive</code> 1…40 (default 2)<br><code>bias</code> -1…1 (default 0)<br><code>level</code> 0…2 (default 0.8)</td></tr><tr><td><b>delay</b></td><td>Mono delay line with feedback and damping (build combs, flangers, Karplus strings). time input = octaves.</td><td>in, time</td><td>out</td><td><code>time</code> 0.1…2000 ms (default 250)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default off)<br><code>track</code> off | on (default off)<br><code>fb</code> 0…0.999 (default 0.3)<br><code>damp</code> 100…20000 Hz (default 8000)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>follow</b></td><td>Envelope follower: turns the loudness of a signal into a control signal.</td><td>in</td><td>out</td><td><code>att</code> 0.0005…1 s (default 0.005)<br><code>rel</code> 0.001…4 s (default 0.2)<br><code>gain</code> 0…8 (default 1)</td></tr><tr><td><b>slew</b></td><td>Slew limiter / lag: smooths jumps (portamento for control signals).</td><td>in</td><td>out</td><td><code>time</code> 0.0005…5 s (default 0.05)</td></tr><tr><td><b>const</b></td><td>A constant value (offsets, fixed modulation).</td><td>—</td><td>out</td><td><code>value</code> -8…8 (default 1)</td></tr><tr><td><b>smpwave</b></td><td>Sample wavetable: a slice of a sample becomes the waveform of a tuned oscillator. pos picks where in the sample the slice sits (0–1), scan drifts it through the sample (slowly = melting, negative = backwards), size is how long the slice is (its timbre), smooth closes the loop seam. pm = phase modulation in cycles (FM), amp multiplies (AM), pos adds to the position.</td><td>pitch, pos, pm, amp</td><td>out</td><td><code>sample</code> sample name (e.g. @break)<br><code>pos</code> 0…1 (default 0.2)<br><code>scan</code> -0.25…0.25 (default 0.01)<br><code>size</code> 64…8192 smp (default 1024)<br><code>smooth</code> 0…0.5 (default 0.15)<br><code>retrig</code> free | note (default free)<br><code>oct</code> -4…4 oct (default 0)<br><code>fine</code> -100…100 ct (default 0)<br><code>hz</code> 0…8000 Hz (default 0)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>trackin</b></td><td>Track input: the sound of another track, after its effects and before its fader (so a muted track still comes through). In a custom effect it reads the same channel, in a sound both mixed. For vocoders, sidechains and cross-modulation; it arrives one sample late.</td><td>—</td><td>out</td><td><code>src</code> track id<br><code>gain</code> 0…4 (default 1)</td></tr><tr><td><b>sampler</b></td><td>Sample player. Plays the note relative to root, or picks a slice when slices &gt; 0 (chop: slice 0 = root note, next note = next slice); slice points can sit anywhere (tap the waveform). warp fits it to the tempo: repitch (faster = higher, like a turntable), beats (each slice at its own pitch, cut to its length at this tempo) or stretch (keeps the pitch at any tempo); beats = how long start…end is. out = left/mono, r = right.</td><td>pitch, pos, amp</td><td>out, r</td><td><code>sample</code> sample name (e.g. @break)<br><code>root</code> 0…127 note (default 60)<br><code>tune</code> -24…24 st (default 0)<br><code>start</code> 0…1 (default 0)<br><code>end</code> 0…1 (default 1)<br><code>slices</code> 0…128 (default 0)<br><code>loop</code> off | fwd | pingpong (default off)<br><code>mode</code> gate | oneshot (default gate)<br><code>reverse</code> off | on (default off)<br><code>track</code> on | off (default on)<br><code>rel</code> 0.002…5 s (default 0.02)<br><code>level</code> 0…2 (default 0.9)<br><code>warp</code> off | repitch | beats | stretch (default off)<br><code>beats</code> 0.25…64 beats (default 4)<br><code>grain</code> 10…250 ms (default 70)</td></tr><tr><td><b>grain</b></td><td>Granular player: sprays short windowed grains from a sample. pos/size/density/spray shape the cloud; scan moves through the sample. out = left, r = right.</td><td>pitch, pos, amp</td><td>out, r</td><td><code>sample</code> sample name (e.g. @break)<br><code>pos</code> 0…1 (default 0.3)<br><code>scan</code> -2…2 (default 0)<br><code>spray</code> 0…1 (default 0.05)<br><code>size</code> 5…1000 ms (default 90)<br><code>density</code> 1…120 Hz (default 25)<br><code>root</code> 0…127 note (default 60)<br><code>track</code> on | off (default on)<br><code>tune</code> -24…24 st (default 0)<br><code>detune</code> 0…12 st (default 0)<br><code>reverse</code> 0…1 (default 0)<br><code>width</code> 0…1 (default 0.6)<br><code>level</code> 0…2 (default 0.8)</td></tr><tr><td><b>supersaw</b></td><td>Supersaw: up to 9 detuned saws (JP-8000 style), spread in stereo. out = left, r = right.</td><td>pitch</td><td>out, r</td><td><code>voices</code> 1…9 (default 7)<br><code>detune</code> 0…1 (default 0.35)<br><code>mix</code> 0…1 (default 0.7)<br><code>width</code> 0…1 (default 0.8)<br><code>oct</code> -4…4 oct (default 0)<br><code>fine</code> -100…100 ct (default 0)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>wavetable</b></td><td>Wavetable oscillator morphing sine → triangle → saw → square → narrow pulse with pos (input adds to it).</td><td>pitch, pos, pm</td><td>out</td><td><code>pos</code> 0…1 (default 0.5)<br><code>oct</code> -4…4 oct (default 0)<br><code>ratio</code> 0.125…16 × (default 1)<br><code>fine</code> -100…100 ct (default 0)<br><code>level</code> 0…1 (default 0.5)</td></tr><tr><td><b>dahdsr</b></td><td>Envelope with delay and hold stages; loop on makes it repeat like an LFO while the gate is held. trig input restarts it (and its level is the gate).</td><td>trig</td><td>out</td><td><code>delay</code> 0…4 s (default 0)<br><code>a</code> 0.0005…10 s (default 0.01)<br><code>hold</code> 0…4 s (default 0)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0.6)<br><code>r</code> 0.001…10 s (default 0.4)<br><code>loop</code> off | on (default off)<br><code>amt</code> -8…8 (default 1)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>random</b></td><td>Random source: smooth or stepped random, a random walk, or the chaotic logistic map. New values at rate/sync, or on each trig.</td><td>rate, trig</td><td>out</td><td><code>mode</code> smooth | step | walk | chaos (default smooth)<br><code>rate</code> 0.01…50 Hz (default 2)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default off)<br><code>amt</code> -8…8 (default 1)<br><code>offset</code> -8…8 (default 0)<br><code>chaos</code> 3.4…4 (default 3.9)</td></tr><tr><td><b>stepseq</b></td><td>A little step sequencer inside the patch: up to 16 values, clocked by the tempo (sync), a rate, or a clock input. amt scales the output.</td><td>clock, reset</td><td>out, gate, trig</td><td><code>len</code> 1…16 (default 8)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default 1/16)<br><code>rate</code> 0.1…50 Hz (default 4)<br><code>glide</code> 0…1 (default 0)<br><code>amt</code> -8…8 (default 1)<br><code>s1</code> -1…1 (default 0)<br><code>s2</code> -1…1 (default 0)<br><code>s3</code> -1…1 (default 0)<br><code>s4</code> -1…1 (default 0)<br><code>s5</code> -1…1 (default 0)<br><code>s6</code> -1…1 (default 0)<br><code>s7</code> -1…1 (default 0)<br><code>s8</code> -1…1 (default 0)<br><code>s9</code> -1…1 (default 0)<br><code>s10</code> -1…1 (default 0)<br><code>s11</code> -1…1 (default 0)<br><code>s12</code> -1…1 (default 0)<br><code>s13</code> -1…1 (default 0)<br><code>s14</code> -1…1 (default 0)<br><code>s15</code> -1…1 (default 0)<br><code>s16</code> -1…1 (default 0)</td></tr><tr><td><b>clock</b></td><td>Pulse clock locked to the tempo (sync) or free (rate). gate is a square wave, trig a one-sample pulse.</td><td>rate, reset</td><td>gate, trig</td><td><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default 1/16)<br><code>rate</code> 0.1…50 Hz (default 4)<br><code>width</code> 0.01…0.99 (default 0.5)</td></tr><tr><td><b>divider</b></td><td>Clock divider: passes every Nth rising edge (offset shifts which one).</td><td>in, reset</td><td>gate, trig</td><td><code>div</code> 1…32 (default 2)<br><code>offset</code> 0…31 (default 0)</td></tr><tr><td><b>sh</b></td><td>Sample &amp; hold: grabs the input on each rising edge of trig (or at each new note when trig is not patched).</td><td>in, trig</td><td>out</td><td>—</td></tr><tr><td><b>scale</b></td><td>Attenuverter: out = in × gain + offset (negative gain inverts).</td><td>in</td><td>out</td><td><code>gain</code> -8…8 (default 1)<br><code>offset</code> -8…8 (default 0)</td></tr><tr><td><b>fn</b></td><td>One-input function: abs, half-rectify, invert, sign, square, square root, 2^x (octaves → ratio), log2, floor, fold into ±1, wrap into 0..1.</td><td>in</td><td>out</td><td><code>op</code> abs | half-rectify | invert | sign | square | sqrt | exp2 | log2 | floor | fold | wrap (default abs)</td></tr><tr><td><b>math</b></td><td>Two-input math: add, subtract, multiply, min, max, average, difference, divide. b is the knob when unpatched.</td><td>a, b</td><td>out</td><td><code>op</code> add | subtract | multiply | min | max | average | difference | divide (default add)<br><code>b</code> -8…8 (default 0)</td></tr><tr><td><b>compare</b></td><td>Comparator: gate is 1 while in is above the threshold (or the ref input), with hysteresis. trig pulses on each rise.</td><td>in, ref</td><td>gate, inv, trig</td><td><code>thresh</code> -8…8 (default 0)<br><code>hyst</code> 0…1 (default 0.01)</td></tr><tr><td><b>quant</b></td><td>Pitch quantiser: snaps a pitch signal (octaves) to a scale. "song" uses the song scale. absolute mode adds the note pitch first, so the result is in key whatever note plays.</td><td>in</td><td>out</td><td><code>scale</code> song | chromatic | major | minor | major pentatonic | minor pentatonic | dorian | phrygian | lydian | mixolydian | harmonic minor | whole tone | blues | fifths (default song)<br><code>root</code> 0…11 (default 0)<br><code>mode</code> absolute | relative (default absolute)</td></tr><tr><td><b>xfade</b></td><td>Crossfader between a and b; pos input adds to the knob. equal power keeps loudness steady.</td><td>a, b, pos</td><td>out</td><td><code>pos</code> 0…1 (default 0.5)<br><code>mode</code> linear | equal power (default linear)</td></tr><tr><td><b>ladder</b></td><td>Moog-style 4-pole ladder filter with saturating feedback: warm, squelchy, self-oscillates near res 1. Built-in envelope: env = octaves each note opens the cutoff, shaped by a d s r; vel = velocity sensitivity.</td><td>in, cut</td><td>out</td><td><code>mode</code> lp24 | lp12 | bp | hp (default lp24)<br><code>cut</code> 20…20000 Hz (default 800)<br><code>res</code> 0…1.1 (default 0.4)<br><code>drive</code> 1…10 (default 1.5)<br><code>key</code> 0…1 (default 0)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>formant</b></td><td>Vowel (formant) filter: three resonances morphing through a e i o u. shift moves all formants by octaves. Built-in envelope: env = octaves each note shifts the formants (a talking “wow”), shaped by a d s r.</td><td>in, vowel</td><td>out</td><td><code>vowel</code> 0…4 (default 0)<br><code>shift</code> -1…1 oct (default 0)<br><code>res</code> 0…1 (default 0.6)<br><code>mix</code> 0…1 (default 1)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>reson</b></td><td>Resonator bank: four tuned resonances (harmonic, bar, bell or glass ratios) that ring when struck. Feed it a short noise burst for mallets and bells.</td><td>in, pitch</td><td>out</td><td><code>tune</code> harmonic | bar | bell | glass (default harmonic)<br><code>decay</code> 0.02…10 s (default 1.2)<br><code>bright</code> 0…1 (default 0.5)<br><code>track</code> on | off (default on)<br><code>hz</code> 20…5000 Hz (default 220)<br><code>level</code> 0…2 (default 0.5)</td></tr><tr><td><b>onepole</b></td><td>Gentle one-pole low- or high-pass (6 dB/oct) tone control. cut input = octaves. Built-in envelope: env = octaves each note moves the cutoff, shaped by a d s r.</td><td>in, cut</td><td>out</td><td><code>mode</code> lp | hp (default lp)<br><code>cut</code> 20…20000 Hz (default 2000)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>apf</b></td><td>First-order all-pass: shifts phase around freq without changing level. Chain a few, sweep freq with an LFO and mix with the dry signal for a phaser.</td><td>in, freq</td><td>out</td><td><code>freq</code> 20…20000 Hz (default 1000)</td></tr><tr><td><b>diffuser</b></td><td>Schroeder all-pass diffuser (delay + feedback/feedforward): the building block of reverbs. Chain 3–6 with different times.</td><td>in, time</td><td>out</td><td><code>time</code> 0.5…100 ms (default 12)<br><code>g</code> -0.95…0.95 (default 0.6)</td></tr><tr><td><b>dcblock</b></td><td>Removes DC offset (very low frequencies), useful after asymmetric distortion or feedback.</td><td>in</td><td>out</td><td>—</td></tr><tr><td><b>eqband</b></td><td>One parametric EQ band (bell). freq input = octaves. Built-in envelope: env = octaves each note sweeps the band, shaped by a d s r.</td><td>in, freq</td><td>out</td><td><code>freq</code> 20…20000 Hz (default 1000)<br><code>gain</code> -24…24 dB (default 6)<br><code>q</code> 0.2…12 (default 1)<br><code>env</code> -8…8 oct (default 0)<br><code>a</code> 0.0005…10 s (default 0.003)<br><code>d</code> 0.001…10 s (default 0.3)<br><code>s</code> 0…1 (default 0)<br><code>r</code> 0.001…10 s (default 0.2)<br><code>vel</code> 0…1 (default 0)</td></tr><tr><td><b>crush</b></td><td>Bit depth and sample-rate reducer.</td><td>in</td><td>out</td><td><code>bits</code> 1…16 bit (default 8)<br><code>down</code> 1…64 × (default 4)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>comp</b></td><td>Compressor. Patch a signal into side to duck one sound with another (sidechain).</td><td>in, side</td><td>out, gr</td><td><code>thresh</code> -60…0 dB (default -18)<br><code>ratio</code> 1…20 :1 (default 4)<br><code>att</code> 0.1…100 ms (default 5)<br><code>rel</code> 10…2000 ms (default 120)<br><code>makeup</code> 0…24 dB (default 0)</td></tr><tr><td><b>gate</b></td><td>Noise gate: silences the signal below the threshold. A key input opens it from another signal (trance gate, gated reverb).</td><td>in, key</td><td>out</td><td><code>thresh</code> -80…0 dB (default -40)<br><code>att</code> 0.1…50 ms (default 1)<br><code>rel</code> 5…2000 ms (default 80)<br><code>floor</code> -80…0 dB (default -80)</td></tr><tr><td><b>pitchshift</b></td><td>Pitch shifter (two crossfading delay heads). semis input adds semitones. Put it in a delay feedback loop for shimmer.</td><td>in, semis</td><td>out</td><td><code>semis</code> -24…24 st (default 12)<br><code>window</code> 10…250 ms (default 70)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>freeze</b></td><td>Freeze / looper: while frozen (knob or a gate on freeze) it loops the last len ms; otherwise it passes the input.</td><td>in, freeze</td><td>out</td><td><code>freeze</code> off | on (default off)<br><code>len</code> 20…4000 ms (default 400)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>reverse</b></td><td>Reverse delay: plays the last len ms backwards, chunk by chunk, with smooth overlaps. fb feeds it back for washes.</td><td>in</td><td>out</td><td><code>len</code> 50…2000 ms (default 300)<br><code>fb</code> 0…0.9 (default 0)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>stereo</b></td><td>Stereo view inside custom effects (which run once per channel): mid = (this + other)/2, side = (this − other)/2, other channel input, other channel output (last sample), and side sign (+1 left, −1 right). mid + side × width = a stereo-width control.</td><td>—</td><td>mid, side, other, prev, sign</td><td>—</td></tr><tr><td><b>pan</b></td><td>Pan inside custom effects: turns this channel down as the signal moves to the other side (−1 left … +1 right). pan input adds to the knob.</td><td>in, pan</td><td>out</td><td><code>pan</code> -1…1 (default 0)</td></tr><tr><td><b>inlet</b></td><td>Sub-patch input: each inlet becomes an input socket on the sub-patch box, named after this module. value is used when nothing is plugged in from outside.</td><td>in</td><td>out</td><td><code>value</code> -10…10 (default 0)</td></tr><tr><td><b>outlet</b></td><td>Sub-patch output: each outlet becomes an output socket on the sub-patch box, named after this module.</td><td>in</td><td>out</td><td>—</td></tr><tr><td><b>sub</b></td><td>Sub-patch: a reusable patch from the song’s patch library, used like one module.</td><td>—</td><td>—</td><td>—</td></tr><tr><td><b>in</b></td><td>Effect input (only inside custom effect graphs).</td><td>—</td><td>out</td><td>—</td></tr><tr><td><b>out</b></td><td>Output of the graph. In an instrument it is the voice output (with pan). Patch a right channel into r for stereo. vel = how much the note velocity sets the loudness (0 = not at all; velocity 0.8 always plays at the level set, accents louder, ghost notes softer).</td><td>in, pan, r</td><td>—</td><td><code>level</code> 0…2 (default 0.8)<br><code>pan</code> -1…1 (default 0)<br><code>vel</code> 0…1 (default 0.7)</td></tr></table>
 <h2>Effects</h2>
 <table><tr><th>type</th><th>what it does</th><th>params</th></tr><tr><td><b>filter</b></td><td>Stereo filter with tempo-syncable LFO sweep and an envelope: env = octaves it opens (negative closes), triggered by this track’s notes (envsrc notes) or by the input level (follow = auto-wah), with att/dec times.</td><td><code>mode</code> lp | bp | hp | notch (default lp)<br><code>cut</code> 20…20000 Hz (default 2000)<br><code>res</code> 0…1 (default 0.2)<br><code>drive</code> 1…10 (default 1)<br><code>lfo</code> 0…6 oct (default 0)<br><code>rate</code> 0.02…20 Hz (default 0.25)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default off)<br><code>env</code> -6…6 oct (default 0)<br><code>envsrc</code> notes | follow (default notes)<br><code>att</code> 0.5…500 ms (default 3)<br><code>dec</code> 10…4000 ms (default 250)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>drive</b></td><td>Saturation / distortion with tone control.</td><td><code>mode</code> tanh | tube | fold | clip (default tanh)<br><code>drive</code> 1…50 (default 2)<br><code>tone</code> 300…20000 Hz (default 9000)<br><code>out</code> 0…2 (default 0.7)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>crush</b></td><td>Bit crusher and sample-rate reducer.</td><td><code>bits</code> 1…16 bit (default 8)<br><code>down</code> 1…64 × (default 4)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>chorus</b></td><td>Stereo chorus / ensemble.</td><td><code>rate</code> 0.05…8 Hz (default 0.5)<br><code>depth</code> 0…1 (default 0.4)<br><code>delay</code> 2…30 ms (default 12)<br><code>mix</code> 0…1 (default 0.5)</td></tr><tr><td><b>delay</b></td><td>Tape-style stereo / ping-pong delay with filtered, saturating feedback (fb above 1 self-oscillates, dub style).</td><td><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default 3/16)<br><code>time</code> 1…2000 ms (default 375)<br><code>fb</code> 0…1.2 (default 0.5)<br><code>mode</code> stereo | pingpong (default stereo)<br><code>damp</code> 200…20000 Hz (default 3500)<br><code>hp</code> 20…2000 Hz (default 150)<br><code>wobble</code> 0…1 (default 0.15)<br><code>spread</code> 0…1 (default 0.2)<br><code>mix</code> 0…1 (default 0.3)</td></tr><tr><td><b>reverb</b></td><td>8-line feedback-delay-network reverb with pre-delay, damping and modulation.</td><td><code>size</code> 0.2…2 (default 1)<br><code>decay</code> 0.2…30 s (default 3)<br><code>damp</code> 500…20000 Hz (default 6000)<br><code>pre</code> 0…250 ms (default 15)<br><code>mod</code> 0…1 (default 0.3)<br><code>width</code> 0…1 (default 1)<br><code>mix</code> 0…1 (default 0.3)</td></tr><tr><td><b>gigaverb</b></td><td>Big, smooth room-to-cathedral reverb after Juhana Sadeharju’s GigaVerb: four feedback delay lines sized by the room (metres) and reverb time, early reflections and a diffused tail, input bandwidth and damping. Set room large and time long for endless washes.</td><td><code>room</code> 1…300 m (default 75)<br><code>time</code> 0.1…360 s (default 11)<br><code>damp</code> 0…1 (default 0.7)<br><code>bw</code> 0…1 (default 0.5)<br><code>early</code> 0…1 (default 0.25)<br><code>tail</code> 0…1 (default 0.25)<br><code>spread</code> 0…100 (default 23)<br><code>mix</code> 0…1 (default 0.3)</td></tr><tr><td><b>multitap</b></td><td>Sixteen-tap rhythmic delay in the spirit of the Rainmaker: the taps fall in one of 16 grooves across the delay time, each with its own pitch shift, filter, level and pan, and the feedback (with its own pitch) spirals them. Stack pitches for chords, sweep the tap filters, freeze the buffer.</td><td><code>taps</code> 1…16 (default 8)<br><code>groove</code> even | swing | dotted | gallop | clave | pairs | stutter | euclid 5/8 | euclid 7/16 | speed up | slow down | bounce | rise | fibonacci | golden | scatter (default even)<br><code>sync</code> off | 1/32 | 1/16 | 1/8T | 1/8 | 3/16 | 1/4T | 1/4 | 3/8 | 1/2 | 1 bar | 2 bar | 4 bar | 8 bar (default 1 bar)<br><code>time</code> 10…8000 ms (default 1000)<br><code>pitch</code> -12…12 st (default 0)<br><code>pmode</code> step | all | alternate | chord | random (default step)<br><code>grain</code> 10…200 ms (default 70)<br><code>filter</code> off | lp | bp | hp (default off)<br><code>cut</code> 40…16000 Hz (default 2500)<br><code>res</code> 0…1 (default 0.3)<br><code>tilt</code> -1…1 (default 0)<br><code>decay</code> 0…1 (default 0.4)<br><code>spread</code> 0…1 (default 0.7)<br><code>fb</code> 0…0.98 (default 0.3)<br><code>fbpitch</code> -12…12 st (default 0)<br><code>tone</code> -1…1 (default -0.2)<br><code>freeze</code> off | on (default off)<br><code>mix</code> 0…1 (default 0.4)</td></tr><tr><td><b>comp</b></td><td>Stereo-linked compressor.</td><td><code>thresh</code> -60…0 dB (default -18)<br><code>ratio</code> 1…20 :1 (default 4)<br><code>att</code> 0.1…100 ms (default 5)<br><code>rel</code> 10…2000 ms (default 150)<br><code>makeup</code> 0…24 dB (default 3)<br><code>mix</code> 0…1 (default 1)</td></tr><tr><td><b>limit</b></td><td>Brickwall-ish peak limiter for the master.</td><td><code>gain</code> 0…24 dB (default 0)<br><code>ceiling</code> -12…0 dB (default -0.5)<br><code>rel</code> 10…1000 ms (default 80)</td></tr><tr><td><b>eq</b></td><td>3-band EQ: low shelf, bell, high shelf.</td><td><code>low</code> -18…18 dB (default 0)<br><code>lowf</code> 30…600 Hz (default 120)<br><code>mid</code> -18…18 dB (default 0)<br><code>midf</code> 150…10000 Hz (default 1000)<br><code>q</code> 0.3…8 (default 0.8)<br><code>high</code> -18…18 dB (default 0)<br><code>highf</code> 1500…16000 Hz (default 7000)</td></tr><tr><td><b>duck</b></td><td>Sidechain ducking: another track (src) pushes this one down, then it swells back up, the classic pump. notes mode: each note of src starts a duck (works even when src is muted or MIDI only). audio mode: follows the sound of src like a sidechain compressor, deeper for louder hits. amt = how deep (0.5 ≈ −6 dB, 0.75 ≈ −12 dB, 0.9 ≈ −20 dB, 1 = silence), att = how fast it goes down, hold = how long it stays down, rel = how long it takes to come all the way back (in a straight line in dB, so the swell is heard).</td><td><code>src</code> track id<br><code>amt</code> 0…1 (default 0.7)<br><code>att</code> 0.5…50 ms (default 3)<br><code>rel</code> 20…1000 ms (default 250)<br><code>hold</code> 0…500 ms (default 10)<br><code>mode</code> notes | audio (default notes)</td></tr><tr><td><b>graph</b></td><td>Custom effect: a patchable graph (in → … → out), run once per channel.</td><td><code>mix</code> 0…1 (default 1)</td></tr></table>
 <p>Every built-in effect except <code>duck</code> also exists as a patch made of modules, with its knobs as macros: the page’s <b>Open as patch</b> button swaps one for the other at the same settings. The page also offers <b>GigaVerb</b> (four delay lines in a Hadamard feedback network, with early reflections and a diffused tail; macros Room, Decay, Damping, Bandwidth, Early, Tail, Spread, Pre-delay) and a <b>Multitap</b> (8 delays, each pitch-shifted, filtered, levelled and panned, with pitched feedback and a freeze; macros Time, Pitch, Grain, Cutoff, Resonance, Decay, Spread, Feedback, FB pitch, Tone, Freeze) as patches; the effects <code>gigaverb</code> and <code>multitap</code> above are the same ideas in one box. Also as patches: <b>Tape delay</b> (wow, flutter, drift, saturation, hiss; macros Time, Sync, Feedback, Wow, Flutter, Tone, Drive, Hiss), <b>Multihead delay</b> (one tape, four heads at 1, 1.5, 2 and 3 × the time, switched by the macros Head 1–4) and a 12-band <b>Vocoder</b>: its <code>trackin</code> module named <code>voice</code> reads the voice from another track (set <code>"voice": {"type": "trackin", "src": "&lt;track id&gt;"}</code>; the voice track can be muted) and this track's sound is the carrier.</p>
@@ -809,6 +819,29 @@ function RigEngine() {
   // ---------------------------------------------------------------- parameter specs
   function P(min, max, def, curve, unit, step) { return { min, max, def, curve: curve || 'lin', unit: unit || '', step: step || 0 }; }
   function O(options, def) { return { options, def: def === undefined ? options[0] : def }; }
+  // the sampler's slices and warp map, from its knobs (start, end, slices, beats) and its point lists (cuts, warps).
+  // bounds: slice edges as fractions of the sample (n slices, 0 = not sliced); x/w: the warp map, sample fraction -> beat
+  // within start…end (start = beat 0, end = beats), straight lines between the warp markers in between.
+  function samplerMap(p) {
+    const key = p.start + ',' + p.end + ',' + p.slices + ',' + p.beats + ',' + (p.cuts ? p.cuts.join() : '') + ';' + (p.warps ? p.warps.join() : '');
+    if (p._mk === key) return p._m;
+    const a = clamp(Math.min(p.start, p.end), 0, 1), b = clamp(Math.max(p.start, p.end), 0, 1);
+    let bounds = null, n = 0;
+    const cuts = (p.cuts || []).filter((c) => c > a + 1e-6 && c < b - 1e-6);
+    if (p.cuts && p.cuts.length) { bounds = [a, ...cuts, b]; n = bounds.length - 1; }
+    else if (p.slices > 0) { n = p.slices | 0; bounds = []; for (let k = 0; k <= n; k++) bounds.push(a + (b - a) * k / n); }
+    const B = Math.max(0.25, +p.beats || 4), x = [a], w = [0];
+    for (const [px, pb] of p.warps || []) if (px > x[x.length - 1] + 1e-6 && px < b - 1e-6 && pb > w[w.length - 1] + 1e-6 && pb < B - 1e-6) { x.push(px); w.push(pb); }
+    x.push(b); w.push(B);
+    p._mk = key; p._m = { a, b, n, bounds, x, w, beats: B };
+    return p._m;
+  }
+  // piecewise-linear lookup: the value in ys where xs reaches q (xs rising)
+  function mapAt(xs, ys, q) {
+    const n = xs.length; if (q <= xs[0]) return ys[0] + (n > 1 && xs[1] > xs[0] ? (q - xs[0]) * (ys[1] - ys[0]) / (xs[1] - xs[0]) : 0);
+    let i = 1; while (i < n - 1 && q > xs[i]) i++;
+    const d = xs[i] - xs[i - 1]; return d > 0 ? ys[i - 1] + (q - xs[i - 1]) * (ys[i] - ys[i - 1]) / d : ys[i];
+  }
   const SYNC = ['off', '1/32', '1/16', '1/8T', '1/8', '3/16', '1/4T', '1/4', '3/8', '1/2', '1 bar', '2 bar', '4 bar', '8 bar'];
   const SYNCB = [0, 0.125, 0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4, 8, 16, 32];
 
@@ -1112,41 +1145,74 @@ function RigEngine() {
       tick(m, s, v) { const t = v.G.trk && v.G.trk[m.p.src]; s[m.o[0]] = t ? (v.fx ? (v.chan ? t.tapR : t.tapL) : (t.tapL + t.tapR) * 0.5) * m.p.gain : 0; },
     },
     sampler: {
-      cat: 'source', desc: 'Sample player. Plays the note relative to root, or picks a slice when slices > 0 (chop: slice 0 = root note, next note = next slice). out = left/mono, r = right.',
+      cat: 'source', desc: 'Sample player. Plays the note relative to root, or picks a slice when slices > 0 (chop: slice 0 = root note, next note = next slice); slice points can sit anywhere (tap the waveform). warp fits it to the tempo: repitch (faster = higher, like a turntable), beats (each slice at its own pitch, cut to its length at this tempo) or stretch (keeps the pitch at any tempo); beats = how long start…end is. out = left/mono, r = right.',
       ins: ['pitch', 'pos', 'amp'], outs: ['out', 'r'],
-      params: { sample: { type: 'sample', def: '' }, root: P(0, 127, 60, 'lin', 'note', 1), tune: P(-24, 24, 0, 'lin', 'st'), start: P(0, 1, 0), end: P(0, 1, 1), slices: P(0, 64, 0, 'lin', '', 1), loop: O(['off', 'fwd', 'pingpong']), mode: O(['gate', 'oneshot']), reverse: O(['off', 'on']), track: O(['on', 'off']), rel: P(0.002, 5, 0.02, 'exp', 's'), level: P(0, 2, 0.9, 'sq') },
-      init(m) { m.buf = null; m.lt = -1; m.pos = 0; m.dir = 1; m.on = false; m.g = 0; },
+      params: { sample: { type: 'sample', def: '' }, root: P(0, 127, 60, 'lin', 'note', 1), tune: P(-24, 24, 0, 'lin', 'st'), start: P(0, 1, 0), end: P(0, 1, 1), slices: P(0, 128, 0, 'lin', '', 1), loop: O(['off', 'fwd', 'pingpong']), mode: O(['gate', 'oneshot']), reverse: O(['off', 'on']), track: O(['on', 'off']), rel: P(0.002, 5, 0.02, 'exp', 's'), level: P(0, 2, 0.9, 'sq'),
+        warp: O(['off', 'repitch', 'beats', 'stretch']), beats: P(0.25, 64, 4, 'lin', 'beats', 0.25), grain: P(10, 250, 70, 'exp', 'ms') },
+      init(m) { m.buf = null; m.lt = -1; m.pos = 0; m.dir = 1; m.on = false; m.g = 0; m.wm = 0; },
       tick(m, s, v) {
         const p = m.p;
         if (v.trig !== m.lt) {
-          m.lt = v.trig; m.buf = v.G.samples[p.sample] || null; m.on = !!m.buf; m.g = 0;
+          m.lt = v.trig; m.buf = v.G.samples[p.sample] || null; m.on = !!m.buf; m.g = 0; m.fo = 0;
           if (m.on) {
-            const N = m.buf.L.length;
-            let a = clamp(Math.min(p.start, p.end), 0, 1), b = clamp(Math.max(p.start, p.end), 0, 1);
-            let semis = p.tune;
-            if (p.slices > 0) { const k = ((v.note - p.root) % p.slices + p.slices) % p.slices, w = (b - a) / p.slices; a += k * w; b = a + w; }
+            const N = m.buf.L.length, M = samplerMap(p);
+            let a = M.a, b = M.b, semis = p.tune;
+            const cnt = M.n;
+            if (cnt > 0) { const k = ((v.note - p.root) % cnt + cnt) % cnt; a = M.bounds[k]; b = M.bounds[k + 1]; }
             else if (p.track === 0) semis += 12 * v.pitchT - (p.root - 60);
             m.a = Math.min(a * (N - 1), Math.max(0, N - 2)); m.b = Math.min(N - 1, Math.max(m.a + 1, b * (N - 1)));
             m.rate = Math.pow(2, semis / 12) * m.buf.sr * v.isr;
             m.dir = p.reverse === 1 ? -1 : 1;
             m.pos = m.dir > 0 ? m.a : m.b;
-            if (m.c[1]) m.pos = clamp(m.pos + inp(m, s, 1) * (m.b - m.a), m.a, m.b);
+            m.wm = p.warp | 0;
+            if (m.wm) { // warp: the region runs on beats; X/W = the warp map (sample frames <-> beats)
+              m.X = M.x.map((x) => x * (N - 1)); m.W = M.w;
+              m.b0 = mapAt(M.x, M.w, a); m.b1 = mapAt(M.x, M.w, b); m.wb = m.b0; m.wt = 0;
+              m.pr = Math.pow(2, semis / 12); // repitch: speed; stretch: grain pitch
+              if (m.wm === 3) { m.GL = Math.max(64, (p.grain * 0.001 * v.sr) | 0); m.gA = m.a - (m.GL >> 1) * m.rate; m.iA = m.GL >> 1; m.gB = m.a; m.iB = 0; if (m.dir < 0) { m.gA = m.b - (m.GL >> 1) * m.rate; m.gB = m.b; } }
+            }
+            if (m.c[1]) { const o = inp(m, s, 1); m.pos = clamp(m.pos + o * (m.b - m.a), m.a, m.b); if (m.wm) m.wb = clamp(m.wb + o * (m.b1 - m.b0), m.b0, m.b1); }
           }
         }
         if (!m.on) { s[m.o[0]] = 0; s[m.o[1]] = 0; return; }
-        const B = m.buf, L = B.L, Rr = B.R || L;
+        const B = m.buf, L = B.L, Rr = B.R || L, N = L.length;
         // declick: short fade in, release fade in gate mode
-        const tg = (p.mode === 0 && !v.gate) ? 0 : 1;
-        m.g += (tg - m.g) * (tg > m.g ? 0.05 : 1 - Math.exp(-1 / (p.rel * v.sr)));
-        let r = m.rate; if (m.c[0]) r *= Math.pow(2, inp(m, s, 0));
-        const i = m.pos | 0, f = m.pos - i, N = L.length;
-        const i1 = i + 1 < N ? i + 1 : i;
-        let yl = L[i] + (L[i1] - L[i]) * f, yr = Rr[i] + (Rr[i1] - Rr[i]) * f;
+        const tg = (p.mode === 0 && !v.gate) || m.fo ? 0 : 1;
+        m.g += (tg - m.g) * (tg > m.g ? 0.05 : m.fo ? 0.02 : 1 - Math.exp(-1 / (p.rel * v.sr)));
         let amp = m.g * p.level; if (m.c[2]) amp *= inp(m, s, 2);
+        const pm = m.c[0] ? Math.pow(2, inp(m, s, 0)) : 1;
+        const rd = (x, R) => { x = x < 0 ? 0 : x > N - 1 ? N - 1 : x; const i = x | 0, f = x - i, i1 = i + 1 < N ? i + 1 : i; return R[i] + (R[i1] - R[i]) * f; };
+        if (m.wm === 1 || m.wm === 3) { // repitch / stretch: a beat clock moves through the warp map
+          const db = (v.G.bpm / 60) * v.isr * (m.wm === 1 ? m.pr * pm : 1);
+          const at = (bb) => mapAt(m.W, m.X, m.dir > 0 ? bb : m.b0 + m.b1 - bb);
+          let yl, yr;
+          if (m.wm === 1) { const x = at(m.wb); yl = rd(x, L); yr = rd(x, Rr); if (p.loop === 0) { const e = Math.min(x - m.a, m.b - x); if (e < 64) amp *= Math.max(0, e) / 64; } }
+          else { // two Hann grains half a grain apart, reading at the note's pitch, each starting where the beat clock is
+            const GL = m.GL, rr = m.rate * pm;
+            if (m.iA >= GL) { m.gA = at(m.wb); m.iA = 0; } if (m.iB >= GL) { m.gB = at(m.wb); m.iB = 0; }
+            const wA = Math.sin(Math.PI * m.iA / GL), wB = Math.sin(Math.PI * m.iB / GL), xa = m.gA + m.iA * rr, xb = m.gB + m.iB * rr;
+            const kA = wA * wA, kB = wB * wB;
+            yl = rd(xa, L) * kA + rd(xb, L) * kB; yr = rd(xa, Rr) * kA + rd(xb, Rr) * kB;
+            m.iA++; m.iB++;
+          }
+          s[m.o[0]] = yl * amp; s[m.o[1]] = yr * amp;
+          m.wb += db;
+          if (m.wb > m.b1) { if (p.loop) m.wb = m.b0 + (m.wb - m.b1); else if (m.wm === 1) m.on = false; else if (!m.fo) m.fo = 1; }
+          if (m.fo && m.g < 1e-3) m.on = false;
+          if (m.g < 1e-4 && tg === 0 && !m.fo) m.on = false;
+          return;
+        }
+        let r = m.rate * pm;
+        let yl = rd(m.pos, L), yr = rd(m.pos, Rr);
         // tiny fade at region edges when not looping
         if (p.loop === 0) { const e = Math.min(m.pos - m.a, m.b - m.pos); if (e < 64) amp *= Math.max(0, e) / 64; }
         s[m.o[0]] = yl * amp; s[m.o[1]] = yr * amp;
         m.pos += r * m.dir;
+        if (m.wm === 2) { // beats: each slice at its own speed, but only as long as it lasts at this tempo
+          m.wt += (v.G.bpm / 60) * v.isr;
+          if (m.wt >= m.b1 - m.b0) { if (p.loop) { m.wt -= m.b1 - m.b0; m.pos = m.dir > 0 ? m.a : m.b; } else if (!m.fo) m.fo = 1; }
+          if (m.fo && m.g < 1e-3) { m.on = false; return; }
+        }
         if (m.pos > m.b || m.pos < m.a) {
           if (p.loop === 1) m.pos = m.dir > 0 ? m.a + (m.pos - m.b) : m.b - (m.a - m.pos);
           else if (p.loop === 2) { m.dir = -m.dir; m.pos = clamp(m.pos, m.a, m.b); }
@@ -2040,7 +2106,7 @@ function RigEngine() {
     const n = +v; return isNaN(n) ? spec.def : n;
   }
   function optName(spec, v) { return spec && spec.options && typeof v === 'number' ? spec.options[v] : v; }
-  const RESERVED = { type: 1, p: 1, x: 1, y: 1, label: 1, on: 1, nodes: 1, wires: 1, note: 1, patch: 1, controls: 1, desc: 1, inputs: 1 };
+  const RESERVED = { type: 1, p: 1, x: 1, y: 1, label: 1, on: 1, nodes: 1, wires: 1, note: 1, patch: 1, controls: 1, desc: 1, inputs: 1, cuts: 1, warps: 1 };
   function takeParams(src, params) {
     const p = defaults(params);
     const put = (k, v) => { if (k in params) p[k] = params[k].options ? optName(params[k], v) : v; };
@@ -2139,7 +2205,7 @@ function RigEngine() {
     (function walk(g, pre, stack) {
       for (const name in g.nodes) {
         const n = g.nodes[name], full = pre + name;
-        if (n.type !== 'sub') { out.nodes[full] = { type: n.type, p: Object.assign({}, n.p) }; continue; }
+        if (n.type !== 'sub') { const o = (out.nodes[full] = { type: n.type, p: Object.assign({}, n.p) }); if (n.cuts) o.cuts = n.cuts; if (n.warps) o.warps = n.warps; continue; }
         const d = lib && lib[n.patch];
         if (!d || stack.length >= SUB_DEPTH || stack.indexOf(n.patch) >= 0) continue;
         walk(d, full + '/', stack.concat(n.patch));
@@ -2275,6 +2341,10 @@ function RigEngine() {
       if (typeof n.x === 'number') { o.x = n.x; o.y = n.y || 0; }
       if (n.label) o.label = String(n.label);
       if (Array.isArray(n.inputs)) { const D = nodeInfo(o, lib), ki = [...new Set(n.inputs.map(String))].filter((k) => knobIn(D, k)); if (ki.length) o.inputs = ki; } // knobs shown as input sockets
+      if (o.type === 'sampler') { // slice points and warp markers (see samplerMap)
+        if (Array.isArray(n.cuts)) { const c = [...new Set(n.cuts.map(Number).filter((x) => x > 0 && x < 1))].sort((x, y) => x - y).slice(0, 127); if (c.length) o.cuts = c.map((x) => Math.round(x * 1e6) / 1e6); }
+        if (Array.isArray(n.warps)) { const w = n.warps.filter((x) => Array.isArray(x) && x[0] > 0 && x[0] < 1 && x[1] >= 0).map((x) => [Math.round(+x[0] * 1e6) / 1e6, Math.round(+x[1] * 1e4) / 1e4]).sort((x, y) => x[0] - y[0]).slice(0, 256); if (w.length) o.warps = w; }
+      }
       nodes[name] = o;
     }
     const wires = [];
@@ -2698,7 +2768,7 @@ function RigEngine() {
   }
   function sharedParams(g) {
     const sh = {};
-    for (const n in g.nodes) { const D = MODS[g.nodes[n].type], p = {}; for (const k in D.params) p[k] = convParam(D.params[k], g.nodes[n].p[k]); sh[n] = p; }
+    for (const n in g.nodes) { const nd = g.nodes[n], D = MODS[nd.type], p = {}; for (const k in D.params) p[k] = convParam(D.params[k], nd.p[k]); if (nd.cuts) p.cuts = nd.cuts; if (nd.warps) p.warps = nd.warps; sh[n] = p; }
     return sh;
   }
   function instGraph(cg, sh, sr) {
@@ -2860,7 +2930,8 @@ function RigEngine() {
       }
       const live = e.playing && e.autoLive;
       let auto = false; if (live) for (const x of this.cRes) if (x.r && x.p in live) { auto = true; break; }
-      if (!auto && Math.abs(y - this.cSent) < 1e-5) return;
+      const was = this.cAuto; this.cAuto = auto; // a recording under it started or ended: send even if the macro stands still
+      if (!auto && !was && Math.abs(y - this.cSent) < 1e-5) return;
       this.cSent = y;
       const out = this.cOut || (this.cOut = {});
       for (const { tg, p, r } of this.cRes) {
@@ -3690,6 +3761,8 @@ function RigEngine() {
     if (parts.length < 2) return null;
     const prm = parts[parts.length - 1], node = parts.slice(0, -1).join('/');
     const p = g.shared[node];
+    if (p && (prm === 'cuts' || prm === 'warps') && g.types[node] === 'sampler') // a sampler's slice points / warp markers: lists, set whole, never recorded
+      return { spec: { type: 'points' }, set: (v) => { if (Array.isArray(v) && v.length) p[prm] = v.map((x) => (Array.isArray(x) ? x.map(Number) : +x)); else delete p[prm]; }, get: () => p[prm] };
     if (p) {
       const spec = MODS[g.types[node]].params[prm]; if (!spec) return null;
       return { spec, set: (v) => { p[prm] = convParam(spec, v); }, get: () => p[prm] };
@@ -3968,7 +4041,7 @@ function RigEngine() {
     autoTick() {
       const tab = this.autoTable(false), key = this.autoKey();
       let any = false; for (const k in this.touch) { any = true; break; }
-      if (!tab && !any) return;
+      if (!tab && !any) { this.autoLive = null; return; } // no automation (left) here: macros use their own range again
       const pos = this.autoPos(), L = this.autoLen(), posG = this.autoPosAt();
       for (const path in this.touch) {
         const tc = this.touch[path];
@@ -3982,7 +4055,7 @@ function RigEngine() {
       for (const path in tab) {
         if (this.touch[path]) continue;
         const r = this.autoRef(path); if (!r) continue;
-        const sp = r.spec || {}; if (sp.type === 'track' || sp.type === 'sample') continue; // (an older take of a track choice: ignored)
+        const sp = r.spec || {}; if (sp.type === 'track' || sp.type === 'sample' || sp.type === 'points') continue; // (an older take of a track choice: ignored)
         const v = autoAt(tab[path], pos, L, sp.hold || sp.bool || !!sp.options); if (v === undefined) continue;
         live[path] = v;
         if (this.laneOwned(path)) { this.autoVals[path] = v; continue; } // a macro has the last word: it scales this on top
@@ -4145,7 +4218,7 @@ function RigEngine() {
           const r = this.resolve(m.path); if (!r) break;
           const before = m.rec && r.get ? r.get() : undefined;
           r.set(m.v);
-          const choice = r.spec && (r.spec.type === 'track' || r.spec.type === 'sample'); // which track or sample: a setting, never recorded
+          const choice = r.spec && (r.spec.type === 'track' || r.spec.type === 'sample' || r.spec.type === 'points'); // which track or sample, slice points: a setting, never recorded
           if (m.rec && this.playing && !choice) this.autoRec(m.path, m.v, before, m.at);
           else if (!m.norec && this.song && this.song.autoBase && m.path in this.song.autoBase && autoVal(m.v) !== null) { // moved by hand without Rec: the value it keeps outside its automation; the automation itself plays on
             this.song.autoBase[m.path] = autoVal(m.v); this.autoMeta = true;
@@ -4516,7 +4589,7 @@ function RigEngine() {
   }
 
   // internals exposed for the test suite
-  const _ = { mkRng, SYNCB, mtGroove, MT_GROOVES, macroVal, normMacros, normSnaps, snapValue, snapKeys, knobN, knobV, knobIn, normAutoTable, autoAt, wipeAuto, putAuto, simplifyAuto, songLoopBars, patHasContent, velGain, euclidRow, miniValueAt, miniVel, euclidBits, normCond, parseRule, queryMini, degreeNote, miniNote, compileAlgo, algoInit, algoStep, algoView, keepAlgoState, arpSeq, ARP_RATES, ARP_ORDERS, ALGO_KNOBS, CA_RULES, MINI_DRUMS, normEuclid, normTuring, normCart, normCells, normMini, mix32, parseScala, normTuning, tuningTable, normScale, fsin, P, O, SYNCB, blep, inp, envTick, svf, lfoWave, rnd, xf, readI, biq, bqRun, optName, takeParams, parseWire, normSet, weighted, parseSig, parseDiv, GEN_KEYS, normMatrix, slug, normBus, compileGraph, sharedParams, instGraph, makeVoice, Track, mapVal, mkRng, pickW, genStep, genBar, compileFor, normControls, nodeParam, SUB_DEPTH, whiteIdx, progIndex };
+  const _ = { mkRng, SYNCB, mtGroove, MT_GROOVES, macroVal, normMacros, normSnaps, snapValue, snapKeys, knobN, knobV, knobIn, normAutoTable, autoAt, wipeAuto, putAuto, simplifyAuto, songLoopBars, patHasContent, velGain, euclidRow, miniValueAt, miniVel, euclidBits, normCond, parseRule, queryMini, degreeNote, miniNote, compileAlgo, algoInit, algoStep, algoView, keepAlgoState, arpSeq, ARP_RATES, ARP_ORDERS, ALGO_KNOBS, CA_RULES, MINI_DRUMS, normEuclid, normTuring, normCart, normCells, normMini, mix32, parseScala, normTuning, tuningTable, normScale, fsin, P, O, SYNCB, blep, inp, envTick, svf, lfoWave, rnd, xf, readI, biq, bqRun, optName, takeParams, parseWire, normSet, weighted, parseSig, parseDiv, GEN_KEYS, normMatrix, slug, normBus, compileGraph, sharedParams, instGraph, makeVoice, Track, mapVal, mkRng, pickW, genStep, genBar, compileFor, normControls, nodeParam, samplerMap, mapAt, SUB_DEPTH, whiteIdx, progIndex };
   return { Engine, MODS, FX, SYNC, DIVS, normGen, genToJSON, normSong, noteNum, noteName, parseSteps, convParam, PALETTE, defaults, normGraph, normFx, normPattern, normTrack, normPatches, nodeInfo, flatGraph, pname, parseChord, parseProg, voiceChord, CHORD_Q, normChords, normProgression, parseMini, algoOf, ALGOS, _ };
 }
 
@@ -6161,7 +6234,7 @@ const RigExport = (() => {
 })();
 
 </script>
-<script>const RIG_VERSION = '2026-11-29 09:49';</script>
+<script>const RIG_VERSION = '2026-11-29 19:33';</script>
 <script>/* ============================================================================================
  * RIG: GUIDE FOR AI AGENTS (how to hand a user a link that opens your composition)
  * ============================================================================================
@@ -6494,7 +6567,7 @@ function toast(msg, action) {
 function dialog(title, body, opts = {}) {
   const close = () => sc.remove();
   const sc = h('div', { class: 'scrim', onclick: (e) => { if (e.target === sc) close(); } },
-    h('div', { class: 'dlg', role: 'dialog', 'aria-label': title },
+    h('div', { class: 'dlg' + (opts.wide ? ' wide' : ''), role: 'dialog', 'aria-label': title },
       h('div', { class: 'row', style: { 'margin-bottom': '10px' } }, h('h2', { style: { flex: 1, margin: 0 } }, title), h('button', { class: 'ghost', onclick: close, 'aria-label': 'Close' }, '✕')),
       typeof body === 'function' ? body(close) : body));
   document.body.append(sc);
@@ -6548,7 +6621,7 @@ function arcPath(n, r) {
 function control(label, sp, get, set, opts = {}) {
   if (sp.type === 'sample') {
     const names = sampleNames(); const cur = get();
-    const s = h('select', { 'aria-label': label, class: 'smpsel', onchange: () => { if (s.value === '+load') { s.value = get(); pickFiles((nm) => { set(nm); render(); }); return; } set(s.value); } },
+    const s = h('select', { 'aria-label': label, class: 'smpsel', onchange: () => { if (s.value === '+load') { s.value = get(); pickFiles((nm) => { set(nm); render(); }, true); return; } set(s.value); } },
       h('option', { value: '' }, '— none —'), names.map((o) => h('option', { value: o }, o)),
       cur && !S.samples[cur] ? h('option', { value: cur }, cur + ' (missing)') : null,
       h('option', { value: '+load' }, 'Load audio file…'));
@@ -7299,28 +7372,217 @@ function wave(name, W, H, overlay) {
   c.redraw = draw; draw();
   return c;
 }
-function samplerOverlay(p, type) {
+function optIdx(type, k, v) { const sp = R.MODS[type].params[k]; return typeof v === 'string' ? Math.max(0, sp.options.indexOf(v)) : v === undefined ? 0 : v | 0; }
+function samplerOverlay(p, type, n) {
   return (g, W, H, css) => {
     const acc = css.getPropertyValue('--accent');
     if (type === 'sampler') {
       const a = Math.min(p.start, p.end) * W, b = Math.max(p.start, p.end) * W;
       g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, a, H); g.fillRect(b, 0, W - b, H);
       g.fillStyle = acc; g.fillRect(a, 0, 2, H); g.fillRect(b - 2, 0, 2, H);
-      if (p.slices > 0) { g.globalAlpha = 0.7; for (let k = 1; k < p.slices; k++) g.fillRect(a + (b - a) * k / p.slices, 0, 1, H); g.globalAlpha = 1; }
+      const M = R._.samplerMap(Object.assign({}, p, { cuts: n && n.cuts, warps: n && n.warps }));
+      if (M.n > 0) { g.globalAlpha = 0.7; for (let k = 1; k < M.n; k++) g.fillRect(M.bounds[k] * W, 0, 1, H); g.globalAlpha = 1; }
+      if (n && n.warps && optIdx('sampler', 'warp', p.warp) > 0) { g.fillStyle = css.getPropertyValue('--mod'); for (let k = 1; k < M.x.length - 1; k++) g.fillRect(M.x[k] * W - 1, H - 7, 3, 7); }
     } else {
       const x = p.pos * W, sp = p.spray * W * 0.5;
       g.fillStyle = acc; g.globalAlpha = 0.25; g.fillRect(x - sp, 0, sp * 2, H); g.globalAlpha = 1; g.fillRect(x - 1, 0, 2, H);
     }
   };
 }
+// ---- the sample editor (tap a sampler's waveform): the sample big and zoomable, to place slice points anywhere (Slices)
+// and warp markers that pin moments of it to beats (Warp). Both are fractions of the whole sample, kept on the module as
+// cuts: [...] and warps: [[pos, beat], ...]; the engine's samplerMap turns them into slices and the warp map.
+function sampleEditor(t, prefix, name, n, after) {
+  const base = t.id + '/' + prefix + name, x = S.samples[n.p.sample];
+  if (!x) { toast(n.p.sample ? 'The sample “' + n.p.sample + '” is not in this browser: load it first' : 'Choose a sample first'); return; }
+  const N = x.L.length, sr = x.sr || 48000, mono = (i) => (x.R ? (x.L[i] + x.R[i]) * 0.5 : x.L[i]);
+  const ref = (k) => paramRef(t, prefix + name + '/' + k), gp = (k) => ref(k).get();
+  const setp = (k, v) => { ref(k).set(v); send({ t: 'p', path: base + '/' + k, v }); refreshPath(base + '/' + k); };
+  const map = () => R._.samplerMap({ start: gp('start'), end: gp('end'), slices: gp('slices'), beats: gp('beats'), cuts: n.cuts, warps: n.warps });
+  let mode = S.sedMode || 'slices', v0 = 0, v1 = 1, tapPlay = false, snapZ = true;
+  let snapped = false; const hist = []; const keep = () => { if (!snapped) { snap(); snapped = true; } hist.push(JSON.stringify([n.cuts || null, n.warps || null])); if (hist.length > 60) hist.shift(); };
+  const commit = () => {
+    send({ t: 'p', path: base + '/cuts', v: n.cuts || [] }); send({ t: 'p', path: base + '/warps', v: n.warps || [] });
+    if (n.cuts) { const c = map().n; if (gp('slices') !== c) setp('slices', c); }
+    save(); draw(); info(); if (after) after();
+  };
+  const setCuts = (c) => { c = [...new Set(c.map((v) => Math.round(clamp(v, 0, 1) * 1e6) / 1e6))].filter((v) => v > 0 && v < 1).sort((a, b) => a - b); if (c.length) n.cuts = c; else delete n.cuts; commit(); };
+  const setWarps = (w) => { w = w.filter((m) => m[0] > 0 && m[0] < 1).sort((a, b) => a[0] - b[0]); if (w.length) n.warps = w.map((m) => [Math.round(m[0] * 1e6) / 1e6, Math.round(m[1] * 1e4) / 1e4]); else delete n.warps; commit(); };
+  // the nearest rising zero crossing (within 3 ms), so a cut does not click
+  const zc = (f) => { const i = Math.round(f * (N - 1)), R0 = Math.round(sr * 0.003); for (let d = 0; d < R0; d++) for (const j of [i + d, i - d]) if (j > 0 && j < N && mono(j - 1) <= 0 && mono(j) > 0) return j / (N - 1); return f; };
+  // hits: where the level jumps (sens 0 low … 2 high), within start…end
+  const onsets = (sens) => {
+    const hop = Math.max(32, Math.round(sr * 0.005)), K = Math.floor(N / hop), e = new Float32Array(K); let mx = 0;
+    for (let k = 0; k < K; k++) { let q = 0; for (let i = k * hop; i < (k + 1) * hop; i++) q += mono(i) * mono(i); e[k] = Math.sqrt(q / hop); if (e[k] > mx) mx = e[k]; }
+    const thr = [2.4, 1.7, 1.3][sens], fl = mx * [0.1, 0.05, 0.025][sens], gap = Math.round(0.07 * sr / hop), M = map(), out = []; let last = -1e9;
+    for (let k = 4; k < K; k++) { let pv = 0; for (let j = k - 4; j < k; j++) pv += e[j]; pv /= 4; const f = (k * hop) / (N - 1);
+      if (f > M.a + 0.002 && f < M.b - 0.002 && e[k] > fl && e[k] > pv * thr && k - last > gap) { out.push(zc(Math.max(0, (k - 1) * hop) / (N - 1))); last = k; } }
+    return out;
+  };
+  const cv = h('canvas', { class: 'sed-c', 'aria-label': 'Sample: tap to add a point, tap a point to remove it, drag it to move, pinch or scroll to zoom' });
+  const ov = h('canvas', { class: 'sed-ov', 'aria-label': 'Whole sample: tap or drag to move the view' });
+  const infoEl = h('p', { class: 'hint', style: { margin: '6px 0' } });
+  const H = 190, OH = 30;
+  const fx = (f, W) => ((f - v0) / (v1 - v0)) * W, xf = (px, W) => v0 + (px / W) * (v1 - v0);
+  const bfmt = (b) => { const q = Math.round(b * 4), bar = Math.floor(q / 16) + 1, bt = Math.floor((q % 16) / 4) + 1, sx = (q % 4) + 1; return bar + '.' + bt + (sx > 1 ? '.' + sx : ''); }; // bar.beat.16th
+  function draw() {
+    const dpr = window.devicePixelRatio || 1, W = Math.max(200, cv.clientWidth || 600);
+    cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const css = getComputedStyle(document.documentElement), col = (k) => css.getPropertyValue(k);
+    g.fillStyle = col('--bg'); g.fillRect(0, 0, W, H);
+    const M = map(), mid = H / 2;
+    // the waveform, min/max per pixel
+    g.fillStyle = col('--text'); g.globalAlpha = 0.75;
+    for (let px = 0; px < W; px++) {
+      const i0 = Math.floor(xf(px, W) * (N - 1)), i1 = Math.max(i0 + 1, Math.floor(xf(px + 1, W) * (N - 1))), st = Math.max(1, ((i1 - i0) / 256) | 0);
+      let lo = 0, hi = 0; for (let i = Math.max(0, i0); i < Math.min(N, i1); i += st) { const v = mono(i); if (v < lo) lo = v; if (v > hi) hi = v; }
+      g.fillRect(px, mid - hi * H * 0.46, 1, Math.max(1, (hi - lo) * H * 0.46));
+    }
+    g.globalAlpha = 1;
+    g.fillStyle = 'rgba(0,0,0,.55)'; const ax = fx(M.a, W), bx = fx(M.b, W); if (ax > 0) g.fillRect(0, 0, ax, H); if (bx < W) g.fillRect(bx, 0, W - bx, H);
+    g.font = '11px system-ui, sans-serif'; g.textBaseline = 'top';
+    if (mode === 'slices') {
+      const acc = col('--accent');
+      let lx = -1e9;
+      if (M.n > 0) for (let k = 0; k <= M.n; k++) {
+        const px = fx(M.bounds[k], W); if (px < -20 || px > W + 20) continue;
+        const own = !!n.cuts && k > 0 && k < M.n;
+        g.fillStyle = acc; g.globalAlpha = own ? 1 : 0.45; g.fillRect(px - 1, 0, 2, H);
+        if (own) g.fillRect(px - 7, 0, 14, 14);
+        if (k < M.n && px - lx > 22) { lx = px; g.globalAlpha = 0.9; g.fillStyle = col('--text'); g.fillText(String(k + 1), px + 9, own || k === 0 ? 16 : 2); } // (labels that would collide wait for a closer zoom)
+        g.globalAlpha = 1;
+      }
+    } else {
+      const md = col('--mod'), step = (M.x[M.x.length - 1] - M.x[0]) * N / sr / M.beats * ((1 / (v1 - v0)) * W / (N / sr)) > 40 ? 0.25 : 1; // finer grid when a beat is wide
+      for (let b = 0; b <= M.beats + 1e-9; b += step) {
+        const px = fx(R._.mapAt(M.w, M.x, b), W); if (px < -2 || px > W + 2) continue;
+        const bar = Math.abs(b / 4 - Math.round(b / 4)) < 1e-9, whole = Math.abs(b - Math.round(b)) < 1e-9;
+        g.fillStyle = col('--dim'); g.globalAlpha = bar ? 0.9 : whole ? 0.5 : 0.22; g.fillRect(px, 0, 1, H); g.globalAlpha = 1;
+        if (bar || (whole && step < 1)) { g.fillStyle = col('--dim'); g.fillText(bfmt(b), px + 3, 2); }
+      }
+      let lx = -1e9;
+      for (let k = 1; k < M.x.length - 1; k++) {
+        const px = fx(M.x[k], W); g.fillStyle = md; g.fillRect(px - 1, 0, 2, H); g.fillRect(px - 7, H - 14, 14, 14);
+        const lab = bfmt(M.w[k]), lw = g.measureText(lab).width; if (px + 9 > lx) { g.fillStyle = md; g.fillText(lab, px + 9, H - 14); lx = px + 9 + lw + 6; }
+      }
+    }
+    // the overview
+    const OW = Math.max(200, ov.clientWidth || W); ov.width = OW * dpr; ov.height = OH * dpr; const o = ov.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0);
+    o.fillStyle = col('--bg'); o.fillRect(0, 0, OW, OH); const pk = peaks(n.p.sample);
+    if (pk) { o.fillStyle = col('--dim'); const Bk = pk.length / 2; for (let px = 0; px < OW; px++) { const b = Math.floor(px / OW * Bk), lo = pk[b * 2], hi = pk[b * 2 + 1]; o.fillRect(px, OH / 2 - hi * OH * 0.45, 1, Math.max(1, (hi - lo) * OH * 0.45)); } }
+    o.strokeStyle = col('--accent'); o.lineWidth = 1.5; o.strokeRect(v0 * OW + 0.75, 0.75, Math.max(3, (v1 - v0) * OW) - 1.5, OH - 1.5);
+  }
+  function info() {
+    const M = map(), dur = (M.b - M.a) * N / sr, bpm = (M.beats / dur) * 60;
+    infoEl.textContent = mode === 'slices'
+      ? (M.n ? M.n + ' slices' + (n.cuts ? '' : ' (even)') : 'Not sliced') + '. ' + (tapPlay ? 'Tap a slice to hear it.' : 'Tap to add a slice point, tap a point to remove it, drag it to move it.') + ' Pinch, scroll or use − + to zoom.'
+      : 'start…end lasts ' + M.beats + ' beats: its tempo is ' + (+bpm.toFixed(2)) + ' bpm. Tap to pin that moment to the nearest 1/16 (a warp marker); drag a marker onto the beat it should land on; tap it to remove it.';
+  }
+  const zoom = (k, fc) => { const sp = clamp((v1 - v0) * k, Math.min(1, 512 / N), 1); fc = fc === undefined ? (v0 + v1) / 2 : fc; const r = (fc - v0) / (v1 - v0 || 1); v0 = clamp(fc - r * sp, 0, 1 - sp); v1 = v0 + sp; draw(); };
+  const pan = (df) => { const sp = v1 - v0; v0 = clamp(v0 + df, 0, 1 - sp); v1 = v0 + sp; draw(); };
+  // which point is under px (cut index, or warp marker index), or -1
+  const hit = (px, W) => {
+    const M = map(); let best = -1, bd = 12;
+    if (mode === 'slices') (n.cuts || []).forEach((c, i) => { const d = Math.abs(fx(c, W) - px); if (d < bd) { bd = d; best = i; } });
+    else (n.warps || []).forEach((m, i) => { if (m[0] <= M.a || m[0] >= M.b) return; const d = Math.abs(fx(m[0], W) - px); if (d < bd) { bd = d; best = i; } });
+    return best;
+  };
+  // the beat a marker at frac f should take when the pointer is at frac q: the grid of the other markers, nearest 1/16
+  const beatAt = (q, skip) => { const ws = (n.warps || []).filter((m, i) => i !== skip); const M = R._.samplerMap({ start: gp('start'), end: gp('end'), slices: 0, beats: gp('beats'), warps: ws }); return clamp(Math.round(R._.mapAt(M.x, M.w, q) * 4) / 4, 0.25, M.beats - 0.25); };
+  const pts = new Map(); let drag = null, pinch = null;
+  cv.addEventListener('pointerdown', (e) => {
+    cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, e.clientX);
+    const W = cv.clientWidth, r = cv.getBoundingClientRect(), px = e.clientX - r.left;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.abs(a - b) || 1, sp: v1 - v0, fc: xf(((a + b) / 2) - r.left, W) }; drag = null; return; }
+    const k = hit(px, W);
+    drag = { k, x0: e.clientX, px0: px, v0, moved: false, kept: false };
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e.clientX);
+    const W = cv.clientWidth, r = cv.getBoundingClientRect();
+    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], d = Math.abs(a - b) || 1, sp = clamp(pinch.sp * pinch.d / d, Math.min(1, 512 / N), 1), fc = pinch.fc; const rr = 0.5; v0 = clamp(fc - rr * sp, 0, 1 - sp); v1 = v0 + sp; draw(); return; }
+    if (!drag) return;
+    if (Math.abs(e.clientX - drag.x0) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    const q = clamp(xf(e.clientX - r.left, W), 0, 1);
+    if (drag.k >= 0) {
+      if (!drag.kept) { keep(); drag.kept = true; }
+      if (mode === 'slices') { const c = n.cuts.slice(); const lo = drag.k > 0 ? c[drag.k - 1] + 1e-5 : 1e-5, hi = drag.k < c.length - 1 ? c[drag.k + 1] - 1e-5 : 1 - 1e-5; c[drag.k] = clamp(q, lo, hi); n.cuts = c; draw(); }
+      else { const w = n.warps.map((m) => m.slice()); w[drag.k][1] = beatAt(q, drag.k); n.warps = w; draw(); }
+    } else { const sp = v1 - v0; v0 = clamp(drag.v0 - ((e.clientX - drag.x0) / W) * sp, 0, 1 - sp); v1 = v0 + sp; draw(); } // drag on the sample: move the view
+  });
+  const up = (e) => {
+    pts.delete(e.pointerId); if (pinch) { if (pts.size < 2) pinch = null; drag = null; return; }
+    if (!drag) return; const d = drag; drag = null;
+    const W = cv.clientWidth, q = clamp(xf(d.px0, W), 0, 1), M = map();
+    if (d.moved) { if (d.k >= 0) { if (mode === 'slices') { if (snapZ) n.cuts[d.k] = zc(n.cuts[d.k]); setCuts(n.cuts); } else setWarps(n.warps); } return; }
+    if (mode === 'slices') {
+      if (tapPlay) { if (M.n > 0) { let k = 0; while (k < M.n - 1 && q >= M.bounds[k + 1]) k++; send({ t: 'notesRaw', id: t.id, ns: [gp('root') + k], v: 0.9, dur: Math.min(4, (M.bounds[k + 1] - M.bounds[k]) * N / sr) }); } return; }
+      keep();
+      if (d.k >= 0) { const c = n.cuts.slice(); c.splice(d.k, 1); setCuts(c); }
+      else if (q > M.a && q < M.b) setCuts([...(n.cuts || (M.n > 1 ? M.bounds.slice(1, -1) : [])), snapZ ? zc(q) : q]);
+    } else {
+      keep();
+      if (d.k >= 0) { const w = n.warps.slice(); w.splice(d.k, 1); setWarps(w); }
+      else if (q > M.a && q < M.b) { const w = (n.warps || []).filter((m) => Math.abs(m[0] - q) > 1e-4); w.push([q, beatAt(q, -1)]); setWarps(w); }
+    }
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); drag = null; pinch = null; });
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(); if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) pan(((e.deltaX || e.deltaY) / cv.clientWidth) * (v1 - v0)); else zoom(Math.exp(e.deltaY * 0.002), xf(e.clientX - r.left, cv.clientWidth)); }, { passive: false });
+  const ovMove = (e) => { const r = ov.getBoundingClientRect(), f = clamp((e.clientX - r.left) / r.width, 0, 1), sp = v1 - v0; v0 = clamp(f - sp / 2, 0, 1 - sp); v1 = v0 + sp; draw(); };
+  ov.addEventListener('pointerdown', (e) => { ov.setPointerCapture(e.pointerId); ovMove(e); }); ov.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') ovMove(e); });
+  dialog('Slices & warp: ' + (t.name || t.id), (close) => {
+    const tabs = h('div', { class: 'tabs', role: 'tablist' });
+    const tools = h('div');
+    const setMode = (m) => { mode = S.sedMode = m; tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); renderTools(); draw(); info(); };
+    for (const [m, lab] of [['slices', 'Slices'], ['warp', 'Warp']]) { const b = h('button', { class: 'tab', role: 'tab', onclick: () => setMode(m) }, lab); b.dataset.m = m; tabs.append(b); }
+    const zoomBar = h('div', { class: 'row', style: { gap: '6px', margin: '6px 0' } },
+      h('button', { class: 'small', 'aria-label': 'Zoom out', onclick: () => zoom(2) }, '−'), h('button', { class: 'small', 'aria-label': 'Zoom in', onclick: () => zoom(0.5) }, '+'),
+      h('button', { class: 'small', onclick: () => { const M = map(); v0 = M.a; v1 = Math.max(M.a + 512 / N, M.b); draw(); } }, 'Fit start…end'), h('button', { class: 'small', onclick: () => { v0 = 0; v1 = 1; draw(); } }, 'Whole'),
+      h('span', { style: { flex: 1 } }),
+      h('button', { class: 'small', 'aria-label': 'Undo the last change here', onclick: () => { const z = hist.pop(); if (!z) return; const [c, w] = JSON.parse(z); if (c) n.cuts = c; else delete n.cuts; if (w) n.warps = w; else delete n.warps; commit(); } }, 'Undo'));
+    function renderTools() {
+      tools.replaceChildren();
+      const kn = (k) => pctl(t, prefix + name + '/' + k, k, { after: () => { draw(); info(); if (after) after(); } });
+      if (mode === 'slices') {
+        const cnt = h('select', { 'aria-label': 'How many even slices' }, [2, 4, 8, 12, 16, 24, 32, 48, 64].map((v) => h('option', { value: v, selected: v === 16 }, v)));
+        const sens = h('select', { 'aria-label': 'How sensitive' }, ['Few', 'Some', 'Many'].map((l, i) => h('option', { value: i, selected: i === 1 }, l)));
+        tools.append(
+          h('div', { class: 'row', style: { gap: '6px', 'flex-wrap': 'wrap' } },
+            h('button', { class: 'small' + (tapPlay ? '' : ' on'), onclick: () => { tapPlay = false; renderTools(); info(); } }, 'Tap adds points'),
+            h('button', { class: 'small' + (tapPlay ? ' on' : ''), onclick: () => { tapPlay = true; renderTools(); info(); } }, 'Tap plays slices'),
+            h('label', { class: 'lbl', style: { display: 'inline-flex', gap: '4px', 'align-items': 'center' } }, h('input', { type: 'checkbox', checked: snapZ, onchange: (e) => { snapZ = e.target.checked; } }), 'Snap to zero crossings')),
+          h('div', { class: 'row', style: { gap: '6px', 'flex-wrap': 'wrap', 'margin-top': '6px' } },
+            h('button', { class: 'small', onclick: () => { keep(); const r = onsets(+sens.value); if (!r.length) { toast('No clear hits found: try Many'); hist.pop(); return; } setCuts(r); toast(r.length + 1 + ' slices, one per hit'); } }, 'Slice at hits'), sens,
+            h('button', { class: 'small', onclick: () => { keep(); const M = map(), k = +cnt.value; const c = []; for (let i = 1; i < k; i++) { const f = M.a + (M.b - M.a) * i / k; c.push(snapZ ? zc(f) : f); } setCuts(c); } }, 'Even slices'), cnt,
+            h('button', { class: 'small ghost', onclick: () => { keep(); setCuts([]); } }, 'Clear points')),
+          h('div', { class: 'knobs', style: { 'margin-top': '8px' } }, ['start', 'end', 'root', 'mode', 'loop'].map(kn)));
+      } else {
+        const bpmIn = h('input', { type: 'text', style: { width: '70px' }, 'aria-label': 'The tempo of start…end, in bpm', onchange: (e) => { const v = +e.target.value; if (!(v > 10 && v < 400)) { info(); return; } const M = map(), dur = (M.b - M.a) * N / sr; setp('beats', clamp(Math.round(dur * v / 60 * 4) / 4, 0.25, 64)); commit(); renderTools(); } });
+        { const M = map(); bpmIn.value = +((M.beats / ((M.b - M.a) * N / sr)) * 60).toFixed(2); }
+        tools.append(
+          h('div', { class: 'knobs' }, ['warp', 'beats', 'grain'].map(kn)),
+          h('div', { class: 'row', style: { gap: '6px', 'flex-wrap': 'wrap', 'margin-top': '6px', 'align-items': 'center' } },
+            h('label', { class: 'lbl', style: { display: 'inline-flex', gap: '6px', 'align-items': 'center' } }, 'Its tempo', bpmIn, 'bpm'),
+            h('button', { class: 'small', title: 'A marker at every slice point, on its nearest 1/16: the slices then fall on the grid', onclick: () => { keep(); const M = map(); if (M.n < 2) { toast('No slices to warp: add slice points first'); hist.pop(); return; } const lin = (f) => clamp(Math.round(((f - M.a) / (M.b - M.a)) * M.beats * 4) / 4, 0.25, M.beats - 0.25); const w = []; let lb = 0; for (const f of M.bounds.slice(1, -1)) { const b = lin(f); if (b > lb) { w.push([f, b]); lb = b; } } setWarps(w); } }, 'Markers at slice points'),
+            h('button', { class: 'small ghost', onclick: () => { keep(); setWarps([]); } }, 'Clear markers')),
+          h('p', { class: 'hint' }, 'warp: off = as recorded; repitch = speeds up and slows down with the song, pitch and all (a turntable); beats = each slice at its own pitch, cut short when the song is faster (gaps when slower); stretch = keeps the pitch at any tempo (grain sets its smoothness).'));
+      }
+    }
+    setTimeout(() => { setMode(mode); }, 0);
+    return h('div', { class: 'sed' }, tabs, cv, ov, zoomBar, infoEl, tools, h('div', { class: 'row', style: { 'margin-top': '10px' } }, h('span', { style: { flex: 1 } }), h('button', { onclick: () => { close(); if (after) after(); } }, 'Done')));
+  }, { wide: true });
+}
 // a module card body for sampler/grain: waveform + knobs, redrawn when a knob moves
 function sampleModuleView(t, prefix, name, n) {
   const D = R.MODS[n.type];
-  let wv = wave(n.p.sample, 260, 56, samplerOverlay(n.p, n.type));
+  const isS = n.type === 'sampler', mk = () => { const c = wave(n.p.sample, 260, 56, samplerOverlay(n.p, n.type, n)); if (isS) { c.classList.add('wave-edit'); c.title = 'Tap to edit slices and warp'; c.onclick = () => sampleEditor(t, prefix, name, n, redraw); } return c; };
+  let wv = mk();
   const holder = h('div', { style: { margin: '2px 0 6px' } }, wv);
-  const redraw = () => { const nw = wave(n.p.sample, 260, 56, samplerOverlay(n.p, n.type)); holder.replaceChild(nw, wv); wv = nw; };
-  return h('div', null, holder, h('div', { class: 'knobs' }, Object.keys(D.params).map((k) => {
+  const redraw = () => { const nw = mk(); holder.replaceChild(nw, wv); wv = nw; };
+  return h('div', null, holder, isS ? h('button', { class: 'small', style: { 'margin-bottom': '6px' }, onclick: () => sampleEditor(t, prefix, name, n, redraw) }, 'Edit slices & warp…') : null, h('div', { class: 'knobs' }, Object.keys(D.params).map((k) => {
     if (k === 'sample') return withPath(control('sample', D.params.sample, () => n.p.sample, (v) => { n.p.sample = v; send({ t: 'p', path: t.id + '/' + prefix + name + '/sample', v }); save(); redraw(); }), t.id + '/' + prefix + name + '/sample');
+    if (isS && k === 'slices') return pctl(t, prefix + name + '/' + k, k, { after: () => { if (n.cuts) { delete n.cuts; send({ t: 'p', path: t.id + '/' + prefix + name + '/cuts', v: [] }); toast('Even slices again (your slice points were cleared)', { label: 'Undo', fn: undo }); } redraw(); } });
     return pctl(t, prefix + name + '/' + k, k, { after: redraw });
   })));
 }
@@ -7343,10 +7605,23 @@ async function loadFiles(files, cb) {
   }
   if (last && cb) cb(last); else if (last) render();
 }
-function pickFiles(cb) {
-  const i = h('input', { type: 'file', accept: 'audio/*,.wav,.mp3,.m4a,.aif,.aiff,.ogg,.flac', multiple: true, style: { display: 'none' } });
+const AUDIO_ACCEPT = 'audio/*,.wav,.mp3,.m4a,.aif,.aiff,.ogg,.flac';
+// opens the system file browser. Browsers only allow that straight from a tap or click; iOS does not count choosing from
+// a menu (a <select>) as one, so from a menu (fromMenu) on a touch screen, or with no tap in hand, it offers a real button
+function pickFiles(cb, fromMenu) {
+  const ua = navigator.userActivation, touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if ((fromMenu && touch) || (ua && !ua.isActive)) return fileSheet(cb);
+  const i = h('input', { type: 'file', accept: AUDIO_ACCEPT, multiple: true, class: 'vh-file' });
   i.addEventListener('change', () => { loadFiles([...i.files], cb); i.remove(); });
   document.body.append(i); i.click();
+}
+function fileSheet(cb) {
+  dialog('Load audio', (close) => {
+    const inp = h('input', { type: 'file', accept: AUDIO_ACCEPT, multiple: true, 'aria-label': 'Choose audio files', onchange: () => { const f = [...inp.files]; close(); if (f.length) loadFiles(f, cb); } });
+    return h('div', null,
+      h('p', { class: 'hint' }, 'WAV, MP3, M4A, AIFF, OGG or FLAC, from Files, iCloud or another app. Each becomes a sample with the file’s name.'),
+      h('label', { class: 'filebtn' }, inp, 'Choose audio files…'));
+  });
 }
 // offline rendering runs in a Web Worker when possible, so phones keep the main thread (and the audio) free
 function renderJob(R, songRaw, bars, opt, samples, progress) {
