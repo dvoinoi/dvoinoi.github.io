@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Static Ash</title>
+<meta name="claude:search" content="A black and white generative visual instrument for live VJ sets: drifting smoke, patterns and your own photos or video, distorted by clicks, audio, a game controller and TV-style effects. A VJ mode lays every control out on one screen with a preview and a pop-out output window, like Resolume. Scenes, presets and exported standalone pages.">
 <style id="ash-style">
 /* Layout: the visual owns the whole screen; one black corner triangle opens a scrolling control drawer */
 :root {
@@ -34,6 +35,67 @@ body.nocursor canvas#view { cursor: none; }
 #corner:hover polygon, #corner:focus-visible polygon, #corner[aria-expanded="true"] polygon,
 #fs:hover polygon, #fs:focus-visible polygon, #fs[aria-pressed="true"] polygon { stroke: rgba(230, 227, 220, 0.8); }
 #corner:focus-visible, #fs:focus-visible { outline: none; }
+
+#vjbtn {
+  position: fixed; top: env(safe-area-inset-top, 0px); right: env(safe-area-inset-right, 0px);
+  width: 34px; height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 6;
+}
+#vjbtn svg { display: block; width: 100%; height: 100%; }
+#vjbtn polygon { fill: #000; stroke: rgba(230, 227, 220, 0.28); stroke-width: 1; transition: stroke .2s; }
+#vjbtn:hover polygon, #vjbtn:focus-visible polygon, body.vj #vjbtn polygon { stroke: rgba(230, 227, 220, 0.8); }
+#vjbtn:focus-visible { outline: none; }
+#vjside { display: none; }
+
+/* VJ mode: every section open in compact columns, the preview and performance controls on the right */
+body.vj { --pw: clamp(280px, 29vw, 620px); --ph: calc(var(--pw) * 0.5625); font-size: 10px; }
+body.vj #corner, body.vj #fs, body.vj details[data-sec="screen"] { display: none; }
+body.vj canvas#view {
+  inset: auto; top: 40px; right: 12px; width: var(--pw); height: var(--ph);
+  border: 1px solid var(--rule); box-sizing: border-box; z-index: 4;
+}
+body.vj #vjside {
+  display: flex; flex-direction: column; gap: 8px;
+  position: fixed; top: 0; right: 0; bottom: 0; width: calc(var(--pw) + 24px); box-sizing: border-box;
+  padding: calc(52px + var(--ph)) 12px 10px; background: var(--black); border-left: 1px solid var(--rule);
+  overflow-y: auto; z-index: 3; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+}
+#vjbar { display: flex; flex-wrap: wrap; gap: 6px; }
+body.vj #panel {
+  left: 0; top: 0; bottom: 0; right: calc(var(--pw) + 24px); width: auto; max-height: none;
+  border: 0; overflow: hidden; z-index: 2;
+}
+body.vj #pbody {
+  height: 100%; columns: 226px; column-fill: auto; column-gap: 0; column-rule: 1px solid var(--rule);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
+}
+body.vj details { break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--rule); }
+body.vj #vjside details { border: 1px solid var(--rule); }
+body.vj summary { padding: 7px 10px 4px; pointer-events: none; color: var(--bone); }
+body.vj summary::after, body.vj details[open] summary::after { content: none; }
+body.vj .padrows { max-height: 36vh; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+body.vj .sec { gap: 4px; padding: 0 10px 8px; }
+body.vj .row { grid-template-columns: 70px minmax(0, 1fr) 32px; gap: 5px; }
+body.vj .row.wide { grid-template-columns: 70px minmax(0, 1fr); }
+body.vj .row label, body.vj .lbl, body.vj output { font-size: 9.5px; }
+body.vj input[type="range"] { height: 14px; }
+body.vj select, body.vj input[type="text"], body.vj input[type="number"] { padding: 2px 4px; font-size: 10px; }
+body.vj textarea { height: 40px; }
+body.vj .btn, body.vj .filebtn { padding: 3px 6px; font-size: 9.5px; }
+body.vj .btns { gap: 4px; }
+body.vj .note:not(.live) { display: none; }
+body.vj .note { font-size: 9.5px; line-height: 1.35; }
+body.vj .shp-canvas { width: 150px; }
+body.vj .padrow { grid-template-columns: 62px minmax(0, 1fr) 22px; gap: 4px; }
+body.vj .btn.padin { padding: 3px 2px; }
+body.vj .crow { grid-template-columns: 56px 26px minmax(0, 1fr) 30px; gap: 5px; }
+body.vj .slotrow { grid-template-columns: 50px 50px 1fr; gap: 5px; }
+body.vj .sc { height: 18px; }
+body.vj .scgrid { max-height: none; overflow: visible; }
+body.vj .two { gap: 5px; }
+body.vj .two label { gap: 2px; }
+body.vj .ink { width: 22px; height: 18px; }
+body.vj #status { border-top: 0; padding: 0; min-height: 13px; }
+body.vj canvas.curve { height: 20px; }
 
 #panel {
   position: fixed; z-index: 4;
@@ -1505,7 +1567,7 @@ function photoUI() {
 }
 function extraPhoto() {
   const input = h('input', { type: 'file', accept: 'image/*', multiple: '', 'aria-label': 'Add photos', onchange: e => { addPhotoFiles(e.target.files); e.target.value = ''; } });
-  photoCountEl = h('p', { class: 'note' });
+  photoCountEl = h('p', { class: 'note live' });
   photoUI();
   return h('div', { class: 'sec', style: 'padding:0;gap:8px' }, [
     h('div', { class: 'btns' }, [
@@ -1519,7 +1581,7 @@ function extraPhoto() {
 }
 function extraVideo() {
   const input = h('input', { type: 'file', accept: 'video/*', 'aria-label': 'Load a video', onchange: e => { if (e.target.files[0]) loadVideoFile(e.target.files[0]); e.target.value = ''; } });
-  vidNoteEl = h('p', { class: 'note' });
+  vidNoteEl = h('p', { class: 'note live' });
   videoUI();
   return h('div', { class: 'sec', style: 'padding:0;gap:8px' }, [
     h('div', { class: 'btns' }, [
@@ -1607,7 +1669,7 @@ function closeOutput() {
   outWin = null; lastPingAt = 0; screenUI();
 }
 function extraScreen() {
-  screenNoteEl = h('p', { class: 'note' });
+  screenNoteEl = h('p', { class: 'note live' });
   const pv = h('input', { type: 'checkbox', id: 'c-preview', checked: '', onchange: () => { preview = pv.checked; screenUI(); } });
   openBtn = h('button', { class: 'btn', type: 'button', text: 'Open output window', onclick: openOutput });
   screenUI();
@@ -2310,7 +2372,7 @@ function sceneKey(down, key, repeat, remote) {
     else if (bankKey === k) {
       // a letter tapped on its own keeps its old shortcut
       if (!bankUsed && !remote) {
-        if (k === 'c') { corner.hidden = !corner.hidden; fsBtn.hidden = corner.hidden; if (corner.hidden) setPanel(false); }
+        if (k === 'c') { corner.hidden = !corner.hidden; fsBtn.hidden = corner.hidden; vjBtn.hidden = corner.hidden; if (corner.hidden) setPanel(false); }
         else if (k === 'f') toggleFullscreen();
         else if (k === 'j') vidJump();
       }
@@ -2370,7 +2432,7 @@ function drawCurve() {
 function extraScenes(specs) {
   const by = {};
   specs.forEach(sp => { by[sp[0]] = control(sp); });
-  sceneNowEl = h('p', { class: 'note' });
+  sceneNowEl = h('p', { class: 'note live' });
   deckEls = [h('span'), h('span', { text: '⇄' }), h('span')];
   slotInput = h('input', { type: 'number', id: 'c-slot', min: 1, max: MAX_SCENES, step: 1, 'aria-label': 'Slot number',
     onchange: () => { slotPick = Math.max(1, Math.min(MAX_SCENES, Math.round(+slotInput.value) || 1)) - 1; sceneGridUI(); } });
@@ -2686,8 +2748,8 @@ let crossEl = null;
 function showCross(c) {
   if (!crossEl) { crossEl = h('div', { id: 'cross', 'aria-hidden': 'true' }); document.body.appendChild(crossEl); }
   if (!c) { crossEl.classList.remove('show'); return; }
-  const W = window.innerWidth, H = window.innerHeight;
-  crossEl.style.transform = 'translate(' + (W / 2 + c[0] * H).toFixed(1) + 'px,' + (H / 2 - c[1] * H).toFixed(1) + 'px)';
+  const r = canvas.getBoundingClientRect();
+  crossEl.style.transform = 'translate(' + (r.left + r.width / 2 + c[0] * r.height).toFixed(1) + 'px,' + (r.top + r.height / 2 - c[1] * r.height).toFixed(1) + 'px)';
   crossEl.classList.add('show');
 }
 // the output window has the focus during a show, so it passes the controller on
@@ -2784,8 +2846,8 @@ function startLearn(i) {
   status('Press a button or move a stick on the controller');
 }
 function extraPad() {
-  padNoteEl = h('p', { class: 'note' });
-  padRowsEl = h('div', { class: 'sec', style: 'padding:0;gap:6px' });
+  padNoteEl = h('p', { class: 'note live' });
+  padRowsEl = h('div', { class: 'sec padrows', style: 'padding:0;gap:6px' });
   loadPad();
   const box = h('div', { class: 'sec', style: 'padding:0;gap:9px' }, [
     padNoteEl,
@@ -2854,7 +2916,7 @@ function audioUI() {
 function extraAudio() {
   const input = h('input', { type: 'file', accept: 'audio/*', 'aria-label': 'Play an audio file', onchange: e => { if (e.target.files[0]) loadAudioFile(e.target.files[0]); e.target.value = ''; } });
   meterEl = h('i');
-  audioStateEl = h('p', { class: 'note' });
+  audioStateEl = h('p', { class: 'note live' });
   audioUI();
   return h('div', { class: 'sec', style: 'padding:0;gap:8px' }, [
     h('div', { class: 'btns' }, [
@@ -2887,6 +2949,7 @@ function setKiosk(on) {
   if (kioskBox) kioskBox.checked = kiosk;
   corner.hidden = kiosk && panel.hidden;
   fsBtn.hidden = corner.hidden;
+  vjBtn.hidden = corner.hidden;
 }
 function extraPresets() {
   presetSel = h('select', { id: 'c-preset', 'aria-label': 'Preset', onchange: () => {
@@ -2992,6 +3055,9 @@ fsBtn.addEventListener('click', toggleFullscreen);
 }));
 const panel = h('div', { id: 'panel', role: 'region', 'aria-label': 'Controls' });
 panel.hidden = true;
+const pbody = h('div', { id: 'pbody' });
+panel.appendChild(pbody);
+const sectionEls = {};
 const EXTRAS = { fx: extraFx, pad: extraPad, color: extraColor, screen: extraScreen, rupture: extraRupture, photo: extraPhoto, video: extraVideo, autopilot: extraAutopilot, audio: extraAudio, presets: extraPresets };
 SCHEMA.forEach(([title, open, specs, extra]) => {
   const sec = h('div', { class: 'sec' });
@@ -3004,24 +3070,105 @@ SCHEMA.forEach(([title, open, specs, extra]) => {
     if (extra && !top) sec.appendChild(EXTRAS[extra]());
   }
   const d = h('details', {}, [h('summary', { text: title }), sec]);
+  if (extra) d.dataset.sec = extra;
   if (open) d.open = true;
-  panel.appendChild(d);
+  d.addEventListener('toggle', () => { if (vjOn && !d.open) d.open = true; });
+  sectionEls[extra || title] = d;
+  pbody.appendChild(d);
 });
 statusEl = h('div', { id: 'status', role: 'status', 'aria-live': 'polite' });
 panel.appendChild(statusEl);
 document.body.appendChild(panel);
 document.body.appendChild(corner);
 document.body.appendChild(fsBtn);
+
+/* ---------- VJ mode: top-right triangle ----------
+   Controls fill the window in columns, the preview sits top right, the output pops out on its own window.
+   Every click on the triangle resets the picture to the plain, still video. */
+let vjOn = false, vjSaved = null, vjOutBtn = null;
+const vjBtn = h('button', { id: 'vjbtn', type: 'button', 'aria-label': 'VJ mode: reset to the plain video' });
+vjBtn.innerHTML = '<svg viewBox="0 0 34 34" aria-hidden="true"><polygon points="4,0.5 33.5,0.5 33.5,30"></polygon></svg>';
+const VJ_CLEAN = {
+  scale: 1, warp: 0, flow: 0, drift: 0, spin: 0, symmetry: 0,
+  pattern: 0, patMix: 0, patAngle: 0, glitch: 0,
+  depth: 0, pixel: 1, dither: 0, contrast: 1, level: 0, invert: 0, tint: 1,
+  echo: 0, echoMode: 0, echoZoom: 0, echoSpin: 0, haze: 0, blend: 0,
+  autoRupture: 0, evolve: 0, shuffle: 0, audioDrive: 0, beats: 0, colors: 0,
+  fxColor: 0, fxAudio: 0, vidMode: 0, vidSpeed: 1, vidStart: 0, vidLength: 1,
+};
+function vjReset() {
+  sceneTrans = null;
+  pad.maps.forEach(holdEnd);
+  Object.keys(VJ_CLEAN).forEach(k => setParam(k, VJ_CLEAN[k]));
+  FX_KEYS.forEach(k => setParam(k, 0));
+  setMix(0);
+  calm();
+  spinAngle = 0; zPhase = 0;
+  tv.target = 0; tv.value = 0;
+  if (tvBtn) tvBtn.textContent = 'Turn TV off';
+  setPaused(false);
+  if (vid) { stut = null; vidDir = 1; vid.play().catch(() => {}); }
+  status(photos.length || vid ? 'Reset: plain picture, nothing moving' : 'Reset. Load a video or photos to see them plain');
+}
+function vjOutUI() { if (vjOutBtn) vjOutBtn.textContent = outWin && !outWin.closed ? 'Close output window' : 'Open output window'; }
+setInterval(vjOutUI, 1000);
+const vjside = h('div', { id: 'vjside' });
+vjOutBtn = h('button', { class: 'btn', type: 'button', text: 'Open output window', onclick: () => {
+  if (outWin && !outWin.closed) closeOutput(); else openOutput();
+  setTimeout(vjOutUI, 300);
+} });
+const vjbar = h('div', { id: 'vjbar' }, [
+  h('button', { class: 'btn', type: 'button', text: 'Reset to plain video', onclick: vjReset }),
+  vjOutBtn,
+  h('button', { class: 'btn', type: 'button', text: 'Exit VJ mode', onclick: () => exitVJ() }),
+]);
+vjside.appendChild(vjbar);
+document.body.appendChild(vjside);
+document.body.appendChild(vjBtn);
+function enterVJ() {
+  vjOn = true;
+  const secs = [...pbody.children];
+  vjSaved = { hidden: panel.hidden, open: secs.map(d => d.open), scenesNext: sectionEls.scenes ? sectionEls.scenes.nextSibling : null };
+  document.body.classList.add('vj');
+  secs.forEach(d => { d.open = true; });
+  if (sectionEls.scenes) vjside.appendChild(sectionEls.scenes);
+  vjbar.after(statusEl);
+  panel.hidden = false;
+  preview = true;
+  const pv = document.getElementById('c-preview'); if (pv) pv.checked = true;
+  vjBtn.setAttribute('aria-label', 'Reset everything to the plain video');
+  resize();
+  if (!outWin || outWin.closed) openOutput();
+  setTimeout(vjOutUI, 400);
+}
+function exitVJ() {
+  if (!vjOn) return;
+  vjOn = false;
+  document.body.classList.remove('vj');
+  if (sectionEls.scenes) pbody.insertBefore(sectionEls.scenes, vjSaved && vjSaved.scenesNext && vjSaved.scenesNext.parentNode === pbody ? vjSaved.scenesNext : null);
+  panel.appendChild(statusEl);
+  if (vjSaved) [...pbody.children].forEach((d, i) => { d.open = !!vjSaved.open[i]; });
+  setPanel(vjSaved ? !vjSaved.hidden : true);
+  vjBtn.setAttribute('aria-label', 'VJ mode: reset to the plain video');
+  resize();
+  status('Left VJ mode; the output window stays open');
+}
+vjBtn.addEventListener('click', () => {
+  const entering = !vjOn;
+  vjReset();
+  if (entering) enterVJ();
+});
 function setPanel(open) {
   if (MODE_OUTPUT) return;
+  if (vjOn && !open) return;   // in VJ mode the controls stay on screen
   panel.hidden = !open;
   corner.setAttribute('aria-expanded', String(open));
   corner.setAttribute('aria-label', open ? 'Hide controls' : 'Show controls');
-  if (!open && kiosk) { corner.hidden = true; fsBtn.hidden = true; }
+  if (!open && kiosk) { corner.hidden = true; fsBtn.hidden = true; vjBtn.hidden = true; }
 }
 corner.addEventListener('click', () => setPanel(panel.hidden));
 if (MODE_OUTPUT) {
-  corner.hidden = true; fsBtn.hidden = true; panel.hidden = true;
+  corner.hidden = true; fsBtn.hidden = true; vjBtn.hidden = true; panel.hidden = true;
   const hint = h('div', { id: 'hint', text: 'Click to fill this screen' });
   document.body.appendChild(hint);
   let idleT = 0;
@@ -3055,7 +3202,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'j' || e.key === 'J') vidJump();
   if (e.code === 'Space' && tag !== 'BUTTON') { e.preventDefault(); setPaused(!paused); }
   else if (e.key === 'Escape') setPanel(false);
-  else if (e.key === 'c' || e.key === 'C') { corner.hidden = !corner.hidden; fsBtn.hidden = corner.hidden; if (corner.hidden) setPanel(false); }
+  else if (e.key === 'c' || e.key === 'C') { corner.hidden = !corner.hidden; fsBtn.hidden = corner.hidden; vjBtn.hidden = corner.hidden; if (corner.hidden) setPanel(false); }
   else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
   else if (e.key === 'r' || e.key === 'R') randomize();
   else if (e.key === 'o' || e.key === 'O') toggleTV();
