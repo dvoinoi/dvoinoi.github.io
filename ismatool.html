@@ -26,7 +26,7 @@ body.nocursor canvas#view { cursor: none; }
 
 #corner, #fs {
   position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px));
-  width: 34px; height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 5;
+  width: 34px; height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 6;
 }
 #corner { right: calc(env(safe-area-inset-right, 0px)); }
 #fs { left: calc(env(safe-area-inset-left, 0px)); }
@@ -36,9 +36,19 @@ body.nocursor canvas#view { cursor: none; }
 #fs:hover polygon, #fs:focus-visible polygon, #fs[aria-pressed="true"] polygon { stroke: rgba(230, 227, 220, 0.8); }
 #corner:focus-visible, #fs:focus-visible { outline: none; }
 
+#mapedit { position: fixed; z-index: 4; touch-action: none; }
+#mapedit svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; cursor: crosshair; }
+.mapbar { position: absolute; left: 8px; top: 8px; right: 8px; display: flex; flex-wrap: wrap; gap: 4px; pointer-events: none; }
+.mapbar > * { pointer-events: auto; }
+.mapbar .btn { background: #000; padding: 4px 7px; font-size: 10px; }
+.maphint { position: absolute; left: 8px; bottom: 8px; right: 8px; color: var(--bone); font-size: 10px; letter-spacing: .04em; pointer-events: none; mix-blend-mode: difference; }
+.maprow { display: grid; grid-template-columns: 26px 36px minmax(0, 1fr) minmax(0, 1fr) 22px; gap: 6px; align-items: center; }
+.maprow .btn { padding: 3px 0; text-align: center; }
+.maprow input[type="range"] { min-width: 0; }
+.maphead { display: grid; grid-template-columns: 26px 36px minmax(0, 1fr) minmax(0, 1fr) 22px; gap: 6px; color: var(--ash); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
 #vjbtn {
   position: fixed; top: env(safe-area-inset-top, 0px); right: env(safe-area-inset-right, 0px);
-  width: 34px; height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 6;
+  width: 34px; height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; z-index: 7;
 }
 #vjbtn svg { display: block; width: 100%; height: 100%; }
 #vjbtn polygon { fill: #000; stroke: rgba(230, 227, 220, 0.28); stroke-width: 1; transition: stroke .2s; }
@@ -60,6 +70,15 @@ body.vj #vjside {
   overflow-y: auto; z-index: 3; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
 }
 #vjbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.sectog {
+  display: none; font: inherit; font-size: 9px; letter-spacing: 0.12em; line-height: 1; padding: 3px 8px;
+  color: var(--ash); background: transparent; border: 1px solid var(--rule); border-radius: 0; cursor: pointer;
+}
+body.vj .sectog { display: inline-block; pointer-events: auto; }
+.sectog[aria-pressed="true"] { background: var(--bone); color: #000; border-color: var(--bone); }
+.sectog.fading { border-style: dashed; border-color: var(--bone); }
+.sectog:focus-visible { outline: 1px solid var(--bone); outline-offset: 2px; }
+body.vj summary { align-items: center; }
 body.vj #panel {
   left: 0; top: 0; bottom: 0; right: calc(var(--pw) + 24px); width: auto; max-height: none;
   border: 0; overflow: hidden; z-index: 2;
@@ -68,7 +87,10 @@ body.vj #pbody {
   height: 100%; columns: 226px; column-fill: auto; column-gap: 0; column-rule: 1px solid var(--rule);
   overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: var(--rule) transparent;
 }
-body.vj details { break-inside: avoid; border-top: 0; border-bottom: 1px solid var(--rule); }
+body.vj details { break-inside: auto; border-top: 0; border-bottom: 1px solid var(--rule); }
+body.vj summary { break-after: avoid; }
+body.vj .row, body.vj .padrow, body.vj .btns, body.vj .crow, body.vj .two, body.vj .frames, body.vj .slotrow,
+body.vj .shp-canvas, body.vj .note, body.vj .padhead, body.vj .inks { break-inside: avoid; }
 body.vj #vjside details { border: 1px solid var(--rule); }
 body.vj summary { padding: 7px 10px 4px; pointer-events: none; color: var(--bone); }
 body.vj summary::after, body.vj details[open] summary::after { content: none; }
@@ -96,9 +118,18 @@ body.vj .two label { gap: 2px; }
 body.vj .ink { width: 22px; height: 18px; }
 body.vj #status { border-top: 0; padding: 0; min-height: 13px; }
 body.vj canvas.curve { height: 20px; }
+@media (max-width: 1600px) {
+  body.vj #pbody { columns: 192px; }
+  body.vj .row { grid-template-columns: 60px minmax(0, 1fr) 28px; gap: 4px; }
+  body.vj .row.wide { grid-template-columns: 60px minmax(0, 1fr); }
+  body.vj .sec { padding: 0 8px 8px; }
+  body.vj summary { padding: 7px 8px 4px; }
+  body.vj .padrow { grid-template-columns: 54px minmax(0, 1fr) 20px; }
+  body.vj .shp-canvas { width: 132px; }
+}
 
 #panel {
-  position: fixed; z-index: 4;
+  position: fixed; z-index: 5;
   right: max(16px, calc(env(safe-area-inset-right, 0px) + 16px));
   bottom: calc(42px + env(safe-area-inset-bottom, 0px));
   width: min(330px, calc(100vw - 32px));
@@ -235,6 +266,11 @@ const OPTS = {
   dither: ['Bayer', 'Noise', 'Lines', 'Hard'],
   tint: ['Bone', 'Pure', 'Phosphor', 'Amber', 'Cyanotype', 'Blood', 'Paper'],
   echoMode: ['Smear', 'Trails', 'Burn'],
+  renderRes: ['Full screen', '1080 lines', '720 lines', '600 lines', '540 lines', '480 lines', '360 lines', '270 lines'],
+  upscale: ['Sharp pixels', 'Smooth'],
+  rmSize: ['270 lines', '360 lines', '480 lines', '540 lines'],
+  rmMode: ['Full', 'Brightness key', 'Color', 'Contour', 'Difference'],
+  rmSide: ['Bright parts', 'Dark parts'],
   colors: ['Off: black & white', '1 color', '2 colors', '3 colors'],
   colorMatch: ['Auto', 'Brightness', 'Photo / video color'],
   blend: ['Multiply', 'Screen', 'Difference', 'Overlay'],
@@ -263,8 +299,11 @@ const BASE = {
   audioGain: 1, audioDrive: 0.6, beats: 1,
   shapeMode: 0, shapePick: 0, shapeFps: 6, shapeCell: 1,
   fxBend: 0, fxTune: 0, fxBroken: 0, fxVHS: 0, fxCRT: 0, fxRGB: 0, fxGlow: 0, fxAudio: 0,
+  rmAmt: 0, rmSize: 1, rmCrunch: 0.5, rmBloom: 0, rmHeal: 6, rmAuto: 1, rmBeat: 0, rmAudio: 0,
+  rmMode: 0, rmKey: 0.5, rmSide: 0, rmHue: 0, rmLines: 0.4, rmAlways: 0,
+  mapOn: 0,
   fxVHS2: 0, fxGhost: 0, fxGhostDist: 0.3, fxComb: 0, fxCombLines: 2, fxCombDelay: 12, fxMosh: 0, fxMoshBlock: 16, fxColor: 0,
-  transTime: 3, transCurve: 0, sceneMix: 0, sceneKeys: 0,
+  transTime: 3, transCurve: 0, sceneMix: 0, sceneKeys: 0, vjFade: 3, renderRes: 0, upscale: 0,
   colors: 0, colorMatch: 0, col1: 0xE0322B, col2: 0x2F6BFF, col3: 0xF2C14E, thr1: 0.45, thr2: 0.6, thr3: 0.75,
 };
 const BUILTIN = [
@@ -293,6 +332,7 @@ const SCHEMA = [
     ['effect', 'Effect', 'sel'], ['strength', 'Strength', 0.1, 2, 0.01], ['radius', 'Radius', 0.05, 0.6, 0.01], ['memory', 'Memory', 0.3, 12, 0.1],
   ], 'rupture'],
   ['Output', false, [
+    ['renderRes', 'Render', 'sel'], ['upscale', 'Upscale', 'sel'],
     ['depth', 'Depth', 'sel'], ['pixel', 'Pixel', 1, 12, 1], ['dither', 'Dither', 'sel'],
     ['contrast', 'Contrast', 0.5, 3, 0.01], ['level', 'Level', -0.5, 0.5, 0.01], ['invert', 'Invert', 'tog'], ['tint', 'Tint', 'sel'],
     ['echo', 'Echo', 0, 0.97, 0.01], ['echoMode', 'Echo mode', 'sel'], ['echoZoom', 'Echo zoom', -1, 1, 0.01], ['echoSpin', 'Echo spin', -1, 1, 0.01],
@@ -322,10 +362,17 @@ const SCHEMA = [
     ['fxCRT', 'CRT tube', 0, 1, 0.01], ['fxRGB', 'RGB split', 0, 1, 0.01], ['fxGlow', 'Glow', 0, 1, 0.01],
     ['fxColor', 'FX color', 0, 1, 0.01], ['fxAudio', 'Audio kick', 0, 1, 0.01],
   ], 'fx'],
+  ['Real mosh', false, [
+    ['rmAmt', 'Amount', 0, 1, 0.01], ['rmMode', 'Look', 'sel'],
+    ['rmKey', 'Key', 0, 1, 0.01], ['rmSide', 'Key side', 'sel'], ['rmHue', 'Hue', 0, 1, 0.01], ['rmLines', 'Lines', 0, 1, 0.01],
+    ['rmAlways', 'Show when clean', 'tog'], ['rmSize', 'Size', 'sel'], ['rmCrunch', 'Crunch', 0, 1, 0.01], ['rmBloom', 'Bloom', 0, 8, 1],
+    ['rmHeal', 'Heal after (s)', 0, 30, 0.5], ['rmAuto', 'Mosh on cuts', 'tog'], ['rmBeat', 'Mosh on beats', 'tog'], ['rmAudio', 'Audio drive', 0, 1, 0.01],
+  ], 'rmosh'],
   ['Scenes', false, [
     ['sceneMix', 'Mixer A ⇄ B', 0, 1, 0.001], ['transTime', 'Time (s)', 0, 20, 0.1], ['transCurve', 'Curve', -1, 1, 0.01], ['sceneKeys', 'Keyboard map', 'tog'],
   ], 'scenes'],
   ['Controller', false, [], 'pad'],
+  ['Mapping', false, [['mapOn', 'Mapping', 'tog']], 'map'],
   ['Second screen', false, [], 'screen'],
   ['Presets & export', false, [], 'presets'],
 ];
@@ -674,7 +721,7 @@ uniform sampler2D uScene;
 uniform vec2 uSceneRes;
 uniform float uPix, uLevels, uDither, uInvert;
 uniform vec3 uDark, uLight;
-uniform float uColN;
+uniform float uColN, uColAmt;
 uniform vec3 uCols[3];
 uniform vec2 uOutRes;
 uniform float uClk, uFxBend, uFxTune, uFxBroken, uFxCRT, uFxRGB, uFxVHS, uFxGlow, uFxPower, uFxVHS2, uFxGhost, uFxGhostDist, uFxColor;
@@ -700,7 +747,7 @@ vec3 baseAt(vec2 fc){
     float mi = floor(sc.b * 2.0 + 0.5);
     vec3 pcol = mi < 0.5 ? uCols[0] : (mi < 1.5 ? uCols[1] : uCols[2]);
     float k = uLevels > 1.5 ? step(thr, sc.g) : sc.g;     // dithered edge at low bit depths
-    col = mix(col, mix(pcol * 0.28, pcol, v), k);
+    col = mix(col, mix(pcol * 0.28, pcol, v), k * uColAmt);
   }
   return col;
 }
@@ -900,12 +947,86 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
 }`;
 const BLIT_FS = 'precision highp float; uniform sampler2D uTex; uniform vec2 uRes; void main(){ gl_FragColor = texture2D(uTex, gl_FragCoord.xy / uRes); }';
-let sceneProg, outProg, postProg, blitProg;
+// real mosh: lays the decoded, moshed picture over the clean one
+const COMP_FS = `
+precision highp float;
+uniform sampler2D uTex, uMosh;
+uniform vec2 uRes, uMRes;
+uniform float uAmt, uMode, uKey, uSide, uHue, uLines, uClk;
+uniform vec3 uInk;
+float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+vec3 hue(float h){ return clamp(abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0); }
+float ml(vec2 uv){ return lum(texture2D(uMosh, uv).rgb); }
+void main(){
+  vec2 uv = gl_FragCoord.xy / uRes;
+  vec3 c = texture2D(uTex, uv).rgb, m = texture2D(uMosh, uv).rgb, o = m;
+  float lc = lum(c), lm = lum(m);
+  if (uMode > 0.5 && uMode < 1.5){
+    // brightness key: the mosh only shows in the bright (or dark) parts of the clean picture
+    float k = smoothstep(uKey - 0.06, uKey + 0.06, lc);
+    if (uSide > 0.5) k = 1.0 - k;
+    o = mix(c, m, k);
+  } else if (uMode > 1.5 && uMode < 2.5){
+    // color: clean shapes, color dragged along by the mosh (real color where there is some, a hue ramp elsewhere)
+    vec3 ch = m - lm;
+    float sat = clamp(length(ch) * 4.0, 0.0, 1.0);
+    vec3 ramp = hue(lm * 1.3 + uHue + uClk * 0.03) * 1.5;
+    vec3 tc = mix(ramp, lm > 0.04 ? m / lm : vec3(1.0), sat);
+    o = lc * tc;
+  } else if (uMode > 2.5 && uMode < 3.5){
+    // contour: outlines and contour lines of the moshed picture over a dimmed clean one
+    vec2 px = 1.0 / uMRes;
+    float gx = ml(uv + vec2(px.x, 0.0)) - ml(uv - vec2(px.x, 0.0));
+    float gy = ml(uv + vec2(0.0, px.y)) - ml(uv - vec2(0.0, px.y));
+    float edge = smoothstep(0.08, 0.3, length(vec2(gx, gy)));
+    float f = fract(lm * (2.0 + uLines * 14.0));
+    float iso = (1.0 - smoothstep(0.03, 0.12, min(f, 1.0 - f))) * step(0.02, lm);
+    o = mix(c * 0.5, uInk, max(edge, iso * uLines * 1.4));
+  } else if (uMode > 3.5){
+    // difference: only what the mosh changed lights up
+    o = c * 0.6 + uInk * smoothstep(0.03, 0.4, lum(abs(m - c))) * 1.2;
+  }
+  gl_FragColor = vec4(mix(c, clamp(o, 0.0, 1.0), uAmt), 1.0);
+}`;
+// mapping: one picture seen through every shape, each shape corner-pinned onto its surface
+const MAP_FS = `
+precision highp float;
+#define MS 12
+uniform sampler2D uPic, uMask;
+uniform vec2 uRes;
+uniform float uN, uCells;
+uniform mat3 uH[MS];      // output -> source, per shape
+uniform vec4 uRect[MS];   // the shape's frame in the source picture: x, y, w, h
+uniform vec4 uInfo[MS];   // x: level
+void main(){
+  vec2 p = vec2(gl_FragCoord.x / uRes.x, 1.0 - gl_FragCoord.y / uRes.y);
+  vec3 col = vec3(0.0);
+  for (int i = 0; i < MS; i++){
+    if (float(i) >= uN) break;
+    float lv = uInfo[i].x;
+    if (lv <= 0.001) continue;
+    vec3 sp = uH[i] * vec3(p, 1.0);
+    if (sp.z <= 0.0) continue;
+    vec2 src = sp.xy / sp.z;
+    vec4 r = uRect[i];
+    vec2 cu = (src - r.xy) / r.zw;
+    if (cu.x < 0.0 || cu.y < 0.0 || cu.x > 1.0 || cu.y > 1.0) continue;
+    float fi = float(i);
+    vec2 cell = vec2(mod(fi, uCells), floor(fi / uCells));
+    float m = texture2D(uMask, (cell + clamp(cu, 0.002, 0.998)) / uCells).r;
+    vec3 pic = texture2D(uPic, vec2(src.x, 1.0 - src.y)).rgb;
+    col = mix(col, pic * lv, m);
+  }
+  gl_FragColor = vec4(col, 1.0);
+}`;
+let sceneProg, outProg, postProg, blitProg, compProg, mapProg;
 try {
   sceneProg = program(SCENE_FS);
   outProg = program(OUT_FS);
   postProg = program(POST_FS);
   blitProg = program(BLIT_FS);
+  compProg = program(COMP_FS);
+  mapProg = program(MAP_FS);
 } catch (err) {
   console.error(err);
   document.body.insertAdjacentHTML('beforeend', '<div class="fail">The graphics card could not compile this visual.</div>');
@@ -923,9 +1044,14 @@ US.uKey = gl.getUniformLocation(sceneProg, 'uKey');
 US.uCol = gl.getUniformLocation(sceneProg, 'uCol[0]');
 US.uThr = gl.getUniformLocation(sceneProg, 'uThr[0]');
 const UO = uniforms(outProg, ['uScene', 'uSceneRes', 'uPix', 'uLevels', 'uDither', 'uInvert', 'uDark', 'uLight', 'uColN',
-  'uOutRes', 'uClk', 'uFxBend', 'uFxTune', 'uFxBroken', 'uFxCRT', 'uFxRGB', 'uFxVHS', 'uFxGlow', 'uFxPower', 'uFxVHS2', 'uFxGhost', 'uFxGhostDist', 'uFxColor']);
+  'uColAmt', 'uOutRes', 'uClk', 'uFxBend', 'uFxTune', 'uFxBroken', 'uFxCRT', 'uFxRGB', 'uFxVHS', 'uFxGlow', 'uFxPower', 'uFxVHS2', 'uFxGhost', 'uFxGhostDist', 'uFxColor']);
 const UP = uniforms(postProg, ['uCur', 'uHist', 'uNoise', 'uRes', 'uClk', 'uHistOk', 'uMosh', 'uMoshBlock', 'uComb', 'uCombLines', 'uCombDelay']);
 const UB = uniforms(blitProg, ['uTex', 'uRes']);
+const UM = uniforms(mapProg, ['uPic', 'uMask', 'uRes', 'uN', 'uCells']);
+UM.uH = gl.getUniformLocation(mapProg, 'uH[0]');
+UM.uRect = gl.getUniformLocation(mapProg, 'uRect[0]');
+UM.uInfo = gl.getUniformLocation(mapProg, 'uInfo[0]');
+const UC = uniforms(compProg, ['uTex', 'uMosh', 'uRes', 'uMRes', 'uAmt', 'uMode', 'uKey', 'uSide', 'uHue', 'uLines', 'uClk', 'uInk']);
 UO.uCols = gl.getUniformLocation(outProg, 'uCols[0]');
 
 gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -960,6 +1086,7 @@ function buildNoise(sd) {
 let photoTexA = makeTex(2, 1, 1, new Uint8Array([0, 0, 0, 255]));
 let photoTexB = makeTex(3, 1, 1, new Uint8Array([0, 0, 0, 255]));
 // texture unit 6: the drawn shapes, crisp pixels
+const rmTex = makeTex(7, 1, 1, new Uint8Array([0, 0, 0, 255]));
 const shapeTex = makeTex(6, 1, 1, new Uint8Array([0, 0, 0, 255]));
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -988,15 +1115,21 @@ function ensurePost() {
   freePost();
   post = { w: W, h: H, cur: makeTarget(W, H), hist: [makeTarget(W, H), makeTarget(W, H)], i: 0, ok: false };
 }
+// Render caps the number of lines every pass works on; the width follows the window's shape
+const RENDER_H = [0, 1080, 720, 600, 540, 480, 360, 270];
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const W = Math.max(1, Math.floor(canvas.clientWidth * dpr));
-  const H = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+  const cap = RENDER_H[P.renderRes | 0] || 0;
+  const k = cap ? Math.min(1, cap / Math.max(1, canvas.clientHeight * dpr)) : 1;
+  const W = Math.max(1, Math.floor(canvas.clientWidth * dpr * k));
+  const H = Math.max(1, Math.floor(canvas.clientHeight * dpr * k));
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-  // the scene renders once per visible pixel block, never finer than one CSS pixel
-  pixOut = Math.max(1, P.pixel) * dpr;
+  canvas.style.imageRendering = P.upscale ? 'auto' : 'pixelated';
+  // the scene renders once per visible pixel block, never finer than one rendered pixel
+  pixOut = Math.max(1, Math.max(1, P.pixel) * dpr * k);
   const sw = Math.max(1, Math.ceil(W / pixOut)), sh = Math.max(1, Math.ceil(H / pixOut));
   if (post && (post.w !== W || post.h !== H)) freePost();
+  if (mapT && (mapT.w !== W || mapT.h !== H)) freeMapT();
   if (sw !== sceneW || sh !== sceneH || !targets.length) {
     targets.forEach(t => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); });
     sceneW = sw; sceneH = sh;
@@ -1138,6 +1271,7 @@ function showPhoto(i) {
     curB = id;
     photoTrans = { start: clock() };
     rupture(0, 0, 1.2, 1, 0.3);
+    rmCut();
   }
   photoIdx = i;
   lastPhotoSwitch = clock();
@@ -1230,6 +1364,7 @@ function vidJump() {
   const [a, b] = vidRange();
   vidSeek(a + rand() * Math.max(0.01, b - a - 0.05));
   stut = null;
+  rmCut();
 }
 function updateVideo(c, dt) {
   if (!vid || !vidReady) return;
@@ -1363,6 +1498,7 @@ function updateAudio(c) {
     if (vid && (P.vidMode === 2 || P.vidMode === 5)) vidJump();
     au.lastBeat = c;
     fxHit = 1;
+    if (P.rmBeat) rmBeatHit();
   }
   au.bassAvg += (bass - au.bassAvg) * 0.04;
   if (meterEl) meterEl.style.width = Math.round(au.level * 100) + '%';
@@ -1418,6 +1554,7 @@ function currentPreset(name, withPhotos, withPad) {
   const pr = { app: 'static-ash', version: 1, name: name || 'Untitled', params: Object.assign({}, P), kiosk: !!kiosk };
   if (withPad !== false) pr.pad = padConfig();
   pr.shape = shapeForFile();
+  if (map.shapes.length) pr.map = mapForFile();
   const sc = scenesForFile();
   if (sc) pr.scenes = sc;
   if (withPhotos && photos.length) pr.photos = photos.map(ph => ph.src || photoToDataUrl(ph));
@@ -1440,6 +1577,7 @@ async function applyPreset(pr, opts) {
   if (typeof pr.kiosk === 'boolean' && opts && opts.boot) setKiosk(pr.kiosk);
   if (pr.pad && typeof pr.pad === 'object') setPadConfig(pr.pad);
   if (pr.shape && typeof pr.shape === 'object') setShapeData(pr.shape);
+  if (pr.map && typeof pr.map === 'object') setMapData(pr.map);
   if (Array.isArray(pr.scenes)) setScenes(pr.scenes);
   if (Array.isArray(pr.photos) && pr.photos.length) { clearPhotos(); await addPhotoUrls(pr.photos.filter(s => typeof s === 'string')); }
   if (!MODE_OUTPUT && typeof pr.audio === 'string' && pr.audio) { audioUrl = pr.audio; loadAudioUrl(pr.audio); }
@@ -1470,6 +1608,7 @@ const R = (a, b) => a + rand() * (b - a);
 const RI = n => (rand() * n) | 0;
 function randomize() { withStream('look', randomizeNow); }
 function randomizeNow() {
+  rmCut();
   setParam('field', RI(6)); setParam('scale', R(0.5, 2.6)); setParam('warp', R(0.4, 1.8));
   setParam('flow', R(0.2, 1.4)); setParam('drift', R(-0.6, 0.8)); setParam('spin', rand() < 0.6 ? 0 : R(-0.4, 0.4));
   setParam('symmetry', rand() < 0.55 ? 0 : RI(6));
@@ -1485,6 +1624,7 @@ function randomizeNow() {
 }
 function shuffle() { withStream('look', shuffleNow); }
 function shuffleNow() {
+  rmCut();
   setParam('field', (fieldCur + 1 + RI(5)) % 6);
   setParam('pattern', RI(8));
   if (rand() < 0.4) setParam('symmetry', rand() < 0.5 ? 0 : RI(6));
@@ -1517,17 +1657,17 @@ function control(spec) {
   const [key, label, a] = spec;
   const id = 'c-' + key;
   if (a === 'sel') {
-    const sel = h('select', { id, onchange: () => setParam(key, +sel.value) });
+    const sel = h('select', { id, onchange: () => { stopFade(key); setParam(key, +sel.value); } });
     OPTS[key].forEach((o, i) => sel.appendChild(h('option', { value: i, text: o })));
     controls[key] = { el: sel, set: v => { sel.value = v; } };
     return h('div', { class: 'row wide' }, [h('label', { for: id, text: label }), sel]);
   }
   if (a === 'tog') {
-    const b = h('button', { id, class: 'btn', type: 'button', onclick: () => setParam(key, P[key] ? 0 : 1) });
+    const b = h('button', { id, class: 'btn', type: 'button', onclick: () => { stopFade(key); setParam(key, P[key] ? 0 : 1); } });
     controls[key] = { el: b, set: v => { b.setAttribute('aria-pressed', String(!!v)); b.textContent = v ? 'On' : 'Off'; } };
     return h('div', { class: 'row wide' }, [h('label', { for: id, text: label }), h('div', {}, [b])]);
   }
-  const inp = h('input', { id, type: 'range', min: a, max: spec[3], step: spec[4], oninput: () => setParam(key, +inp.value) });
+  const inp = h('input', { id, type: 'range', min: a, max: spec[3], step: spec[4], oninput: () => { stopFade(key); setParam(key, +inp.value); } });
   const out = h('output', { for: id });
   controls[key] = { el: inp, set: v => { inp.value = v; out.textContent = fmt(spec, v); } };
   return h('div', { class: 'row' }, [h('label', { for: id, text: label }), inp, out]);
@@ -1537,11 +1677,12 @@ function setParam(key, v) {
   P[key] = v;
   if (controls[key]) controls[key].set(v);
   if (key === 'colors' || key === 'colorMatch') colorUI();
+  if (key === 'rmMode') rmModeUI();
   if (key === 'sceneMix' && !bulk && !mixQuiet) applyMix(v);
   if (key === 'transCurve') drawCurve();
   if (key === 'sceneKeys') sceneGridUI();
-  if (key === 'pixel') resize();
-  if (key === 'field' && v !== fieldCur) fieldTrans = { to: v, start: clock() };
+  if (key === 'pixel' || key === 'renderRes' || key === 'upscale') resize();
+  if (key === 'field' && v !== fieldCur) { fieldTrans = { to: v, start: clock() }; if (!bulk) rmCut(); }
   if (key === 'vidSound') whenActive(routeVideoAudio);
   if (key === 'vidMode') { stut = null; vidNextJump = 0; vidDir = 1; }
   saveSession();
@@ -1619,7 +1760,7 @@ function sendVideo() {
   if (MODE_OUTPUT || !vid || !outputLive()) return;
   postDown({ app: APP, type: 'video', token: vidToken, blob: vidSrcBlob, url: vidSrcBlob ? null : vidUrl });
 }
-function sendAll() { photos.forEach(sendPhoto); sendVideo(); shapeSendPending = true; shapeSentAt = 0; }
+function sendAll() { photos.forEach(sendPhoto); sendVideo(); shapeSendPending = true; shapeSentAt = 0; mapSendPending = true; }
 function screenUI() {
   if (!screenNoteEl) return;
   if (outputLive()) screenNoteEl.textContent = 'Output window connected. Click it once to fill that screen.' + (preview ? '' : ' The preview here is off to save power.');
@@ -1681,7 +1822,12 @@ function extraScreen() {
 }
 function onCtlMsg(d, src) {
   if (MODE_OUTPUT || !d || d.app !== APP) return;
-  if (d.type === 'key' && typeof d.key === 'string') { sceneKey(!!d.down, d.key.slice(0, 12), !!d.repeat, true); return; }
+  if (d.type === 'mapSet' && d.map && typeof d.ver === 'number') { if (d.ver > map.ver) setMapData(d.map, { ver: d.ver }); return; }
+  if (d.type === 'mapEditOff') { setMapEditing(false); return; }
+  if (d.type === 'key' && typeof d.key === 'string') {
+    if (d.down && d.shift && /^Digit\d$/.test(d.code || '')) { toggleShapeByDigit(d.code); return; }
+    sceneKey(!!d.down, d.key.slice(0, 12), !!d.repeat, true); return;
+  }
   if (d.type === 'pad') { if (d.snap && Array.isArray(d.snap.b) && Array.isArray(d.snap.a)) remotePad = { snap: { b: d.snap.b.map(Number), a: d.snap.a.map(Number), id: String(d.snap.id || ''), std: !!d.snap.std }, at: performance.now() }; return; }
   if (d.type === 'hello' || d.type === 'ping' || d.type === 'need') {
     if (src && src !== window && (!outWin || outWin.closed)) outWin = src;
@@ -1784,6 +1930,7 @@ function onOutMsg(d) {
     if (!slave) enterSlave();
     latest = d.S; latestP = d.P; latestNew = true; lastMsgAt = performance.now(); outKeymap = !!d.S.keymap;
   } else if (d.type === 'photo') storeRemotePhoto(d);
+  else if (d.type === 'map') { if (d.map && d.ver > map.ver) setMapData(d.map, { quiet: true, ver: d.ver }); }
   else if (d.type === 'shape') { setShapeData(d, true); if (typeof d.ver === 'number') shp.ver = d.ver; }
   else if (d.type === 'clearPhotos') { [...photoStore.keys()].forEach(k => { if (typeof k === 'string' && k[0] === 'r') photoStore.delete(k); }); }
   else if (d.type === 'video') { if (d.token !== outVidToken) loadOutVideo(d); }
@@ -1793,6 +1940,707 @@ if (MODE_OUTPUT) {
   window.addEventListener('message', e => { if (!window.opener || e.source === window.opener) onOutMsg(e.data); });
   if (bc) bc.addEventListener('message', e => onOutMsg(e.data));
   setInterval(() => postUp({ app: APP, type: 'ping' }), 2000);
+}
+
+/* =========================================================================
+   Mapping: draw shapes with a bezier pen, tilt each one with four corners.
+   One picture runs through all the shapes; outside them the screen is black.
+   ========================================================================= */
+const MAP_MAX = 12, MAP_CELLS = 4;
+const map = { shapes: [], ver: 1 };
+let mapDirty = true, mapEditing = false, mapSendPending = false, mapSaveT = 0, mapT = null, mapNoteEl = null, mapListEl = null, mapEditBtn = null;
+const mapCell = Math.max(128, Math.min(512, (gl.getParameter(gl.MAX_TEXTURE_SIZE) / MAP_CELLS) | 0));
+const mapMaskTex = makeTex(5, 1, 1, new Uint8Array([0, 0, 0, 255]));
+const mapAtlas = document.createElement('canvas');
+const mapHarr = new Float32Array(9 * MAP_MAX), mapRect = new Float32Array(4 * MAP_MAX), mapInfo = new Float32Array(4 * MAP_MAX);
+const r4 = v => Math.round(v * 10000) / 10000;
+
+// homography maths: the frame rectangle of a shape -> its four corners on the output
+function solve8(A, b) {
+  const n = b.length, M = A.map((row, i) => row.concat([b[i]]));
+  for (let c = 0; c < n; c++) {
+    let pv = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[pv][c])) pv = r;
+    const tmp = M[c]; M[c] = M[pv]; M[pv] = tmp;
+    const d = M[c][c] || 1e-12;
+    for (let k = c; k <= n; k++) M[c][k] /= d;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c]; if (f) for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  return M.map(row => row[n]);
+}
+function homog(src, dst) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  return solve8(A, b).concat([1]);
+}
+function inv3(m) {
+  const [a, b, c, d, e, f, g, h, i] = m;
+  const A = e * i - f * h, B = f * g - d * i, C = d * h - e * g;
+  const det = a * A + b * B + c * C || 1e-12;
+  return [A / det, (c * h - b * i) / det, (b * f - c * e) / det,
+          B / det, (a * i - c * g) / det, (c * d - a * f) / det,
+          C / det, (b * g - a * h) / det, (a * e - b * d) / det];
+}
+function apply3(m, x, y) { const w = m[6] * x + m[7] * y + m[8]; return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w]; }
+const frameCorners = f => [[f[0], f[1]], [f[0] + f[2], f[1]], [f[0] + f[2], f[1] + f[3]], [f[0], f[1] + f[3]]];
+const shapeH = sh => homog(frameCorners(sh.frame), sh.dst);
+const mkPt = (x, y) => ({ x, y, ix: x, iy: y, ox: x, oy: y });
+
+function shapeBBox(sh) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+  [sh.pts].concat(sh.holes).forEach(path => path.forEach(q => { add(q.x, q.y); add(q.ix, q.iy); add(q.ox, q.oy); }));
+  return [x0, y0, x1, y1];
+}
+// the frame grows to hold the outline and its soft edge; the corners move with it so the tilt stays the same
+function fitFrame(sh) {
+  const [x0, y0, x1, y1] = shapeBBox(sh), pad = 0.01 + sh.feather * 0.05;
+  const need = [x0 - pad, y0 - pad, x1 + pad, y1 + pad], f = sh.frame;
+  if (f && need[0] >= f[0] && need[1] >= f[1] && need[2] <= f[0] + f[2] && need[3] <= f[1] + f[3]) return;
+  const l = f ? Math.min(f[0], need[0]) : need[0], t = f ? Math.min(f[1], need[1]) : need[1];
+  const rr = f ? Math.max(f[0] + f[2], need[2]) : need[2], bb = f ? Math.max(f[1] + f[3], need[3]) : need[3];
+  const nf = [l, t, Math.max(0.001, rr - l), Math.max(0.001, bb - t)];
+  if (f && sh.dst) { const H = shapeH(sh); sh.dst = frameCorners(nf).map(([x, y]) => apply3(H, x, y)); }
+  else sh.dst = frameCorners(nf);
+  sh.frame = nf;
+}
+function newShape(pts) {
+  const sh = { pts, holes: [], frame: null, dst: null, feather: 0.1, bright: 1, on: 1, lv: 1, fade: 0 };
+  fitFrame(sh);
+  return sh;
+}
+function tracePath(ctx, pts, tx) {
+  if (!pts.length) return;
+  const a0 = tx(pts[0].x, pts[0].y);
+  ctx.moveTo(a0[0], a0[1]);
+  for (let k = 1; k <= pts.length; k++) {
+    const a = pts[k - 1], b = pts[k % pts.length];
+    const c1 = tx(a.ox, a.oy), c2 = tx(b.ix, b.iy), e = tx(b.x, b.y);
+    ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
+  }
+  ctx.closePath();
+}
+// every shape's mask, in its own cell of one texture: outline filled, holes cut, edges blurred for softness
+function rebuildMask() {
+  mapDirty = false;
+  const C = mapCell;
+  mapAtlas.width = mapAtlas.height = C * MAP_CELLS;
+  const ctx = mapAtlas.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, mapAtlas.width, mapAtlas.height);
+  map.shapes.slice(0, MAP_MAX).forEach((sh, i) => {
+    fitFrame(sh);
+    const f = sh.frame, cx = (i % MAP_CELLS) * C, cy = Math.floor(i / MAP_CELLS) * C;
+    const tx = (x, y) => [cx + (x - f[0]) / f[2] * C, cy + (y - f[1]) / f[3] * C];
+    ctx.save();
+    ctx.beginPath(); ctx.rect(cx, cy, C, C); ctx.clip();
+    const blur = sh.feather * C * 0.06;
+    if (blur > 0.3) ctx.filter = 'blur(' + blur.toFixed(1) + 'px)';
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); tracePath(ctx, sh.pts, tx); ctx.fill();
+    if (sh.holes.length) {
+      ctx.globalCompositeOperation = 'destination-out';
+      sh.holes.forEach(hp => { ctx.beginPath(); tracePath(ctx, hp, tx); ctx.fill(); });
+    }
+    ctx.restore();
+    const Hi = inv3(shapeH(sh));
+    mapHarr.set([Hi[0], Hi[3], Hi[6], Hi[1], Hi[4], Hi[7], Hi[2], Hi[5], Hi[8]], i * 9);
+    mapRect.set(f, i * 4);
+  });
+  gl.activeTexture(gl.TEXTURE5);
+  gl.bindTexture(gl.TEXTURE_2D, mapMaskTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, mapAtlas);
+}
+function freeMapT() { if (mapT) { gl.deleteTexture(mapT.tex); gl.deleteFramebuffer(mapT.fb); mapT = null; } }
+function ensureMapT() {
+  const W = canvas.width, H = canvas.height;
+  if (!mapT || mapT.w !== W || mapT.h !== H) { freeMapT(); mapT = makeTarget(W, H); mapT.w = W; mapT.h = H; }
+  return mapT;
+}
+const mapActive = S => !!S.mapOn && map.shapes.length > 0;
+function mapLevels(dt) {
+  return map.shapes.map(sh => {
+    const t = sh.on ? 1 : 0, sp = dt / Math.max(0.05, sh.fade || P.vjFade || 0.05);
+    sh.lv = sh.lv < t ? Math.min(t, sh.lv + sp) : Math.max(t, sh.lv - sp);
+    return sh.lv * sh.bright;
+  });
+}
+function mapPass(S, picTex) {
+  if (mapDirty) rebuildMask();
+  const N = Math.min(MAP_MAX, map.shapes.length), lv = S.mapLv || [];
+  for (let i = 0; i < N; i++) mapInfo[i * 4] = lv[i] == null ? map.shapes[i].bright : lv[i];
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.useProgram(mapProg);
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, picTex);
+  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, mapMaskTex);
+  gl.uniform1i(UM.uPic, 4); gl.uniform1i(UM.uMask, 5);
+  gl.uniform2f(UM.uRes, canvas.width, canvas.height);
+  gl.uniform1f(UM.uN, N); gl.uniform1f(UM.uCells, MAP_CELLS);
+  gl.uniformMatrix3fv(UM.uH, false, mapHarr);
+  gl.uniform4fv(UM.uRect, mapRect);
+  gl.uniform4fv(UM.uInfo, mapInfo);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* saving and syncing */
+const ptOut = q => [r4(q.x), r4(q.y), r4(q.ix), r4(q.iy), r4(q.ox), r4(q.oy)];
+const ptIn = a => Array.isArray(a) && a.length >= 2 ? { x: +a[0], y: +a[1], ix: +(a[2] ?? a[0]), iy: +(a[3] ?? a[1]), ox: +(a[4] ?? a[0]), oy: +(a[5] ?? a[1]) } : null;
+function mapForFile() {
+  return { shapes: map.shapes.map(sh => ({ pts: sh.pts.map(ptOut), holes: sh.holes.map(hp => hp.map(ptOut)),
+    frame: sh.frame.map(r4), dst: sh.dst.map(([x, y]) => [r4(x), r4(y)]), feather: r4(sh.feather), bright: r4(sh.bright), on: sh.on ? 1 : 0 })) };
+}
+function setMapData(o, opts) {
+  opts = opts || {};
+  if (!o || !Array.isArray(o.shapes)) return;
+  const fin = v => typeof v === 'number' && isFinite(v);
+  map.shapes = o.shapes.slice(0, MAP_MAX).map(x => {
+    const pts = (x.pts || []).map(ptIn).filter(q => q && [q.x, q.y, q.ix, q.iy, q.ox, q.oy].every(fin));
+    if (pts.length < 3) return null;
+    const sh = { pts, holes: (x.holes || []).map(hp => (hp || []).map(ptIn).filter(q => q && [q.x, q.y].every(fin))).filter(hp => hp.length >= 3),
+      frame: Array.isArray(x.frame) && x.frame.length === 4 && x.frame.every(fin) && x.frame[2] > 0 && x.frame[3] > 0 ? x.frame.slice() : null,
+      dst: Array.isArray(x.dst) && x.dst.length === 4 && x.dst.every(c => Array.isArray(c) && fin(c[0]) && fin(c[1])) ? x.dst.map(c => [c[0], c[1]]) : null,
+      feather: fin(x.feather) ? Math.max(0, Math.min(1, x.feather)) : 0.1, bright: fin(x.bright) ? Math.max(0, Math.min(1, x.bright)) : 1,
+      on: x.on === 0 ? 0 : 1, fade: 0 };
+    sh.lv = sh.on;
+    if (!sh.frame || !sh.dst) { sh.frame = null; sh.dst = null; }
+    fitFrame(sh);
+    return sh;
+  }).filter(Boolean);
+  map.ver = typeof opts.ver === 'number' ? opts.ver : map.ver + 1;
+  mapDirty = true;
+  if (ed.sel >= map.shapes.length) ed.sel = -1;
+  if (!opts.quiet) { persistMap(); mapSendPending = true; }
+  mapUI(); edDraw();
+}
+function persistMap() {
+  if (MODE_OUTPUT) return;
+  clearTimeout(mapSaveT);
+  mapSaveT = setTimeout(() => { try { localStorage.setItem('static-ash-map', JSON.stringify(mapForFile())); } catch (e) {} }, 400);
+}
+function loadMap() { try { const o = JSON.parse(localStorage.getItem('static-ash-map') || 'null'); if (o) setMapData(o, { quiet: true }); } catch (e) {} }
+let mapPushT = 0;
+function mapChanged(geom) {
+  map.ver++;
+  if (geom !== false) mapDirty = true;
+  if (MODE_OUTPUT) {
+    // edits made on the projector go back to the control window, which keeps them
+    const now = performance.now();
+    if (now - mapPushT > 60) { mapPushT = now; postUp({ app: APP, type: 'mapSet', ver: map.ver, map: mapForFile() }); }
+    else { clearTimeout(mapChanged.t); mapChanged.t = setTimeout(() => { mapPushT = performance.now(); postUp({ app: APP, type: 'mapSet', ver: map.ver, map: mapForFile() }); }, 70); }
+  } else { persistMap(); mapSendPending = true; }
+  mapUI(); edDraw();
+}
+function mapSendTick() {
+  if (!mapSendPending || MODE_OUTPUT) return;
+  const now = performance.now();
+  if (now - (mapSendTick.t || 0) < 80) return;
+  mapSendTick.t = now; mapSendPending = false;
+  if (outputLive()) postDown({ app: APP, type: 'map', ver: map.ver, map: mapForFile() });
+}
+
+/* per-shape switches, keys, controller, scenes */
+function toggleShape(i, on) {
+  const sh = map.shapes[i];
+  if (!sh) { status('There is no shape ' + (i + 1)); return; }
+  sh.on = on == null ? (sh.on ? 0 : 1) : on; sh.fade = P.vjFade;
+  mapChanged(false);
+  status('Shape ' + (i + 1) + (sh.on ? ' fading in' : ' fading out'));
+}
+function toggleShapeByDigit(code) { const d = +code.slice(5); toggleShape(d === 0 ? 9 : d - 1); }
+function mapAction(a) {
+  if (a === 'all' || a === 'none') { map.shapes.forEach(sh => { sh.on = a === 'all' ? 1 : 0; sh.fade = P.vjFade; }); mapChanged(false); return; }
+  const n = +a; if (n >= 1) toggleShape(n - 1);
+}
+function sceneShapes(lv, dur) {
+  map.shapes.forEach((sh, k) => { const v = lv[k]; if (!v) return; sh.on = v[0]; sh.bright = v[1]; sh.fade = Math.max(0.05, dur); });
+  mapChanged(false);
+}
+function setMapEditing(on) {
+  mapEditing = !!on;
+  if (mapEditing && !P.mapOn) setParam('mapOn', 1);
+  if (!mapEditing) { ed.tool = null; ed.draft = []; }
+  mapUI();
+}
+function addRect() {
+  if (map.shapes.length >= MAP_MAX) { status('Up to ' + MAP_MAX + ' shapes'); return; }
+  const k = map.shapes.length * 0.03;
+  map.shapes.push(newShape([mkPt(0.25 + k, 0.25 + k), mkPt(0.75 + k, 0.25 + k), mkPt(0.75 + k, 0.75 + k), mkPt(0.25 + k, 0.75 + k)]));
+  ed.sel = map.shapes.length - 1;
+  if (!P.mapOn) setParam('mapOn', 1);
+  mapChanged();
+}
+
+/* the editor: an overlay on the picture, on the projector window or this one */
+const ed = { root: null, svg: null, bar: null, hint: null, sel: -1, tool: null, draft: [], drag: null, rect: null, shown: false };
+function edActive() { return MODE_OUTPUT ? !!(slave && latest && latest.mapEdit) : (mapEditing && !outputLive()); }
+function edBuild() {
+  ed.root = h('div', { id: 'mapedit' });
+  ed.root.hidden = true;
+  ed.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  ed.bar = h('div', { class: 'mapbar' });
+  const B = (text, fn, title) => { const b = h('button', { class: 'btn', type: 'button', text, title: title || text }); b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
+  ed.bar.append(
+    B('Draw shape', () => { if (map.shapes.length >= MAP_MAX) { edHint('Up to ' + MAP_MAX + ' shapes'); return; } ed.tool = 'shape'; ed.draft = []; edDraw(); }),
+    B('Add rectangle', () => { addRect(); edDraw(); }),
+    B('Add hole', () => { if (!map.shapes[ed.sel]) { edHint('Select a shape first, then draw the hole inside it'); return; } ed.tool = 'hole'; ed.draft = []; edDraw(); }),
+    B('Delete', () => edDelete()),
+    B('Reset tilt', () => { const sh = map.shapes[ed.sel]; if (!sh) return; sh.dst = frameCorners(sh.frame); mapChanged(); }),
+    B('Soft −', () => edFeather(-0.1)), B('Soft +', () => edFeather(0.1)),
+    B('Done', () => { if (MODE_OUTPUT) postUp({ app: APP, type: 'mapEditOff' }); else setMapEditing(false); })
+  );
+  ed.hint = h('div', { class: 'maphint' });
+  ed.root.append(ed.svg, ed.bar, ed.hint);
+  document.body.appendChild(ed.root);
+  ed.svg.addEventListener('pointerdown', edDown);
+  ed.svg.addEventListener('pointermove', edMove);
+  ed.svg.addEventListener('pointerup', edUp);
+  ed.svg.addEventListener('pointercancel', edUp);
+  ed.svg.addEventListener('dblclick', edDbl);
+  ed.svg.addEventListener('contextmenu', e => e.preventDefault());
+}
+function edHint(t) { if (ed.hint) ed.hint.textContent = t; }
+function edDefaultHint() {
+  if (ed.tool) return 'Click to add points, drag to curve them, click the first point (or press Enter) to close. Backspace removes the last point, Esc cancels.';
+  return ed.sel >= 0 ? 'Shape ' + (ed.sel + 1) + ': drag the big corners to tilt it onto the surface, drag inside to move it, drag points and handles to reshape. Alt-click a point to make it sharp or curved, double-click to remove it.'
+    : 'Click a shape to select it, or Draw shape / Add rectangle. Shift+1…0 switch shapes on and off.';
+}
+function edTick() {
+  const on = edActive();
+  if (!ed.root) { if (!on) return; edBuild(); }
+  if (ed.shown !== on) {
+    ed.shown = on; ed.root.hidden = !on;
+    if (!on) { ed.tool = null; ed.draft = []; ed.drag = null; }
+    ed.rect = null;
+  }
+  if (!on) return;
+  const r = canvas.getBoundingClientRect();
+  if (!ed.rect || r.left !== ed.rect.left || r.top !== ed.rect.top || r.width !== ed.rect.width || r.height !== ed.rect.height) {
+    ed.root.style.left = r.left + 'px'; ed.root.style.top = r.top + 'px';
+    ed.root.style.width = r.width + 'px'; ed.root.style.height = r.height + 'px';
+    ed.rect = r; edDraw();
+  }
+}
+function edPx() { const r = ed.rect || canvas.getBoundingClientRect(); return [r.width, r.height]; }
+function edN(e) { const r = ed.rect || canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+function pathD(pts, T) {
+  if (!pts.length) return '';
+  let d = 'M' + T(pts[0].x, pts[0].y).map(v => v.toFixed(1)).join(' ');
+  for (let k = 1; k <= pts.length; k++) {
+    const a = pts[k - 1], b = pts[k % pts.length];
+    d += 'C' + [T(a.ox, a.oy), T(b.ix, b.iy), T(b.x, b.y)].map(q => q.map(v => v.toFixed(1)).join(' ')).join(' ');
+  }
+  return d + 'Z';
+}
+const hasHandles = q => Math.hypot(q.ix - q.x, q.iy - q.y) > 1e-5 || Math.hypot(q.ox - q.x, q.oy - q.y) > 1e-5;
+function edDraw() {
+  if (!ed.root || ed.root.hidden) return;
+  const [W, Hh] = edPx();
+  ed.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
+  const ink = '#e6e3dc', dim = 'rgba(230,227,220,0.5)';
+  let out = '';
+  map.shapes.forEach((sh, i) => {
+    const H = shapeH(sh), T = (x, y) => { const q = apply3(H, x, y); return [q[0] * W, q[1] * Hh]; };
+    const sel = i === ed.sel;
+    out += '<path d="' + pathD(sh.pts, T) + sh.holes.map(hp => pathD(hp, T)).join('') + '" fill="rgba(230,227,220,' + (sel ? 0.1 : 0.04) + ')" fill-rule="evenodd" stroke="' + (sel ? ink : dim) + '" stroke-width="' + (sel ? 1.5 : 1) + '"' + (sh.on ? '' : ' stroke-dasharray="3 4"') + '/>';
+    const c0 = T(sh.pts[0].x, sh.pts[0].y);
+    out += '<text x="' + (c0[0] + 6).toFixed(1) + '" y="' + (c0[1] - 6).toFixed(1) + '" fill="' + ink + '" font-size="12" font-family="ui-monospace, monospace">' + (i + 1) + '</text>';
+    if (!sel) return;
+    const q = sh.dst.map(([x, y]) => [x * W, y * Hh]);
+    out += '<polygon points="' + q.map(c => c.map(v => v.toFixed(1)).join(',')).join(' ') + '" fill="none" stroke="' + ink + '" stroke-dasharray="6 5" stroke-width="1"/>';
+    q.forEach(c => { out += '<rect x="' + (c[0] - 7).toFixed(1) + '" y="' + (c[1] - 7).toFixed(1) + '" width="14" height="14" fill="#000" stroke="' + ink + '" stroke-width="2"/>'; });
+    [sh.pts].concat(sh.holes).forEach(path => path.forEach(pt => {
+      const a = T(pt.x, pt.y);
+      if (hasHandles(pt)) {
+        const hi = T(pt.ix, pt.iy), ho = T(pt.ox, pt.oy);
+        out += '<path d="M' + hi.join(' ') + 'L' + a.join(' ') + 'L' + ho.join(' ') + '" stroke="' + dim + '" fill="none"/>';
+        out += '<circle cx="' + hi[0].toFixed(1) + '" cy="' + hi[1].toFixed(1) + '" r="3.5" fill="' + ink + '"/><circle cx="' + ho[0].toFixed(1) + '" cy="' + ho[1].toFixed(1) + '" r="3.5" fill="' + ink + '"/>';
+      }
+      out += '<rect x="' + (a[0] - 4).toFixed(1) + '" y="' + (a[1] - 4).toFixed(1) + '" width="8" height="8" fill="' + ink + '"/>';
+    }));
+  });
+  if (ed.tool && ed.draft.length) {
+    const T = (x, y) => [x * W, y * Hh], d = ed.draft;
+    let pd = 'M' + T(d[0].x, d[0].y).join(' ');
+    for (let k = 1; k < d.length; k++) pd += 'C' + [T(d[k - 1].ox, d[k - 1].oy), T(d[k].ix, d[k].iy), T(d[k].x, d[k].y)].map(q => q.join(' ')).join(' ');
+    out += '<path d="' + pd + '" fill="none" stroke="' + ink + '" stroke-width="1.5" stroke-dasharray="' + (ed.tool === 'hole' ? '4 3' : 'none') + '"/>';
+    d.forEach((pt, k) => { const a = T(pt.x, pt.y); out += '<rect x="' + (a[0] - (k ? 4 : 6)) + '" y="' + (a[1] - (k ? 4 : 6)) + '" width="' + (k ? 8 : 12) + '" height="' + (k ? 8 : 12) + '" fill="' + (k ? ink : '#000') + '" stroke="' + ink + '" stroke-width="2"/>'; });
+  }
+  ed.svg.innerHTML = out;
+  edHint(edDefaultHint());
+}
+let hitCtx = null;
+function hitShape(i, nx, ny) {
+  const sh = map.shapes[i];
+  if (!hitCtx) hitCtx = document.createElement('canvas').getContext('2d');
+  const [sx, sy] = apply3(inv3(shapeH(sh)), nx, ny), K = 1000, tx = (x, y) => [x * K, y * K];
+  const outer = new Path2D(); tracePath(outer, sh.pts, tx);
+  if (!hitCtx.isPointInPath(outer, sx * K, sy * K)) return false;
+  return !sh.holes.some(hp => { const p2 = new Path2D(); tracePath(p2, hp, tx); return hitCtx.isPointInPath(p2, sx * K, sy * K); });
+}
+function edDown(e) {
+  e.preventDefault();
+  // on the projector the first click also asks for full screen; editing works either way
+  if (MODE_OUTPUT && !fsEl() && !ed.fsTried) { ed.fsTried = true; toggleFullscreen(); return; }
+  try { ed.svg.setPointerCapture(e.pointerId); } catch (err) {}
+  const [nx, ny] = edN(e), [W, Hh] = edPx(), px = nx * W, py = ny * Hh, near = (a, b, r) => Math.hypot(a[0] - b[0], a[1] - b[1]) < (r || 9);
+  if (ed.tool) {
+    const d = ed.draft;
+    if (d.length >= 3 && near([d[0].x * W, d[0].y * Hh], [px, py], 11)) { edCommit(); return; }
+    d.push(mkPt(nx, ny));
+    ed.drag = { type: 'pull', idx: d.length - 1 };
+    edDraw(); return;
+  }
+  const sh = map.shapes[ed.sel];
+  if (sh) {
+    for (let k = 0; k < 4; k++) if (near([sh.dst[k][0] * W, sh.dst[k][1] * Hh], [px, py], 11)) { ed.drag = { type: 'corner', k }; return; }
+    const H = shapeH(sh), T = (x, y) => { const q = apply3(H, x, y); return [q[0] * W, q[1] * Hh]; };
+    const paths = [sh.pts].concat(sh.holes);
+    for (let pi = 0; pi < paths.length; pi++) {
+      for (let idx = 0; idx < paths[pi].length; idx++) {
+        const pt = paths[pi][idx];
+        if (near(T(pt.x, pt.y), [px, py])) {
+          if (e.altKey) { edToggleSmooth(paths[pi], idx); return; }
+          ed.drag = { type: 'pt', path: pi - 1, idx, part: 'a' }; return;
+        }
+        if (hasHandles(pt)) {
+          if (near(T(pt.ox, pt.oy), [px, py])) { ed.drag = { type: 'pt', path: pi - 1, idx, part: 'o' }; return; }
+          if (near(T(pt.ix, pt.iy), [px, py])) { ed.drag = { type: 'pt', path: pi - 1, idx, part: 'i' }; return; }
+        }
+      }
+    }
+  }
+  for (let i = map.shapes.length - 1; i >= 0; i--) {
+    if (hitShape(i, nx, ny)) { ed.sel = i; ed.drag = { type: 'move', last: [nx, ny] }; mapUI(); edDraw(); return; }
+  }
+  ed.sel = -1; mapUI(); edDraw();
+}
+function edMove(e) {
+  const dg = ed.drag;
+  if (!dg) return;
+  const [nx, ny] = edN(e);
+  if (dg.type === 'pull') {
+    const q = ed.draft[dg.idx];
+    q.ox = nx; q.oy = ny; q.ix = 2 * q.x - nx; q.iy = 2 * q.y - ny;
+    edDraw(); return;
+  }
+  const sh = map.shapes[ed.sel];
+  if (!sh) return;
+  if (dg.type === 'corner') sh.dst[dg.k] = [nx, ny];
+  else if (dg.type === 'move') { const dx = nx - dg.last[0], dy = ny - dg.last[1]; sh.dst = sh.dst.map(([x, y]) => [x + dx, y + dy]); dg.last = [nx, ny]; }
+  else if (dg.type === 'pt') {
+    const [sx, sy] = apply3(inv3(shapeH(sh)), nx, ny);
+    const pt = (dg.path < 0 ? sh.pts : sh.holes[dg.path])[dg.idx];
+    if (dg.part === 'a') { const dx = sx - pt.x, dy = sy - pt.y; pt.x += dx; pt.y += dy; pt.ix += dx; pt.iy += dy; pt.ox += dx; pt.oy += dy; }
+    else if (dg.part === 'o') { pt.ox = sx; pt.oy = sy; if (!e.altKey) { pt.ix = 2 * pt.x - sx; pt.iy = 2 * pt.y - sy; } }
+    else { pt.ix = sx; pt.iy = sy; if (!e.altKey) { pt.ox = 2 * pt.x - sx; pt.oy = 2 * pt.y - sy; } }
+  }
+  mapDirty = true; edDraw();
+  clearTimeout(edMove.t); edMove.t = setTimeout(() => mapChanged(), 120);
+}
+function edUp() {
+  const dg = ed.drag;
+  ed.drag = null;
+  if (dg && dg.type !== 'pull') { clearTimeout(edMove.t); mapChanged(); }
+}
+function edDbl(e) {
+  const sh = map.shapes[ed.sel];
+  if (!sh || ed.tool) return;
+  const [nx, ny] = edN(e), [W, Hh] = edPx(), H = shapeH(sh);
+  const paths = [sh.pts].concat(sh.holes);
+  for (const path of paths) for (let idx = 0; idx < path.length; idx++) {
+    const q = apply3(H, path[idx].x, path[idx].y);
+    if (Math.hypot(q[0] * W - nx * W, q[1] * Hh - ny * Hh) < 9 && path.length > 3) { path.splice(idx, 1); mapChanged(); return; }
+  }
+}
+function edToggleSmooth(path, idx) {
+  const q = path[idx];
+  if (hasHandles(q)) { q.ix = q.ox = q.x; q.iy = q.oy = q.y; }
+  else {
+    const a = path[(idx - 1 + path.length) % path.length], b = path[(idx + 1) % path.length];
+    const tx = (b.x - a.x) * 0.2, ty = (b.y - a.y) * 0.2;
+    q.ix = q.x - tx; q.iy = q.y - ty; q.ox = q.x + tx; q.oy = q.y + ty;
+  }
+  mapChanged();
+}
+function edCommit() {
+  const d = ed.draft;
+  if (d.length < 3) { edHint('A shape needs at least 3 points'); return; }
+  if (ed.tool === 'shape') {
+    if (map.shapes.length >= MAP_MAX) { edHint('Up to ' + MAP_MAX + ' shapes'); return; }
+    map.shapes.push(newShape(d.map(q => Object.assign({}, q))));
+    ed.sel = map.shapes.length - 1;
+  } else if (ed.tool === 'hole' && map.shapes[ed.sel]) {
+    const sh = map.shapes[ed.sel], Hi = inv3(shapeH(sh)), cv = (x, y) => apply3(Hi, x, y);
+    sh.holes.push(d.map(q => { const a = cv(q.x, q.y), i = cv(q.ix, q.iy), o = cv(q.ox, q.oy); return { x: a[0], y: a[1], ix: i[0], iy: i[1], ox: o[0], oy: o[1] }; }));
+  }
+  ed.tool = null; ed.draft = [];
+  if (!MODE_OUTPUT && !P.mapOn) setParam('mapOn', 1);
+  mapChanged();
+}
+function edDelete() {
+  if (!map.shapes[ed.sel]) return;
+  map.shapes.splice(ed.sel, 1); ed.sel = -1; mapChanged();
+}
+function edFeather(d) {
+  const sh = map.shapes[ed.sel];
+  if (!sh) { edHint('Select a shape first'); return; }
+  sh.feather = Math.max(0, Math.min(1, +(sh.feather + d).toFixed(2))); mapChanged();
+}
+function edKey(e) {
+  if (ed.tool) {
+    if (e.key === 'Enter') { e.preventDefault(); edCommit(); return true; }
+    if (e.key === 'Escape') { e.preventDefault(); ed.tool = null; ed.draft = []; edDraw(); return true; }
+    if (e.key === 'Backspace') { e.preventDefault(); ed.draft.pop(); edDraw(); return true; }
+    return false;
+  }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && ed.sel >= 0) { e.preventDefault(); edDelete(); return true; }
+  if (e.key === 'Escape' && ed.sel >= 0) { ed.sel = -1; edDraw(); return true; }
+  return false;
+}
+
+/* the Mapping section in the controls */
+function mapUI() {
+  if (mapEditBtn) { mapEditBtn.setAttribute('aria-pressed', String(mapEditing)); mapEditBtn.textContent = mapEditing ? 'Stop editing' : 'Edit shapes'; }
+  if (mapNoteEl) {
+    const n = map.shapes.length;
+    mapNoteEl.textContent = (n ? n + (n === 1 ? ' shape' : ' shapes') : 'No shapes yet: the whole screen shows') +
+      (mapEditing ? (outputLive() ? ' · editing on the output window' : ' · editing on this screen') : '') + (n && !P.mapOn ? ' · mapping is off' : '');
+  }
+  if (!mapListEl) return;
+  mapListEl.innerHTML = '';
+  if (map.shapes.length) mapListEl.appendChild(h('div', { class: 'maphead' }, [h('span', { text: '#' }), h('span', { text: 'On' }), h('span', { text: 'Bright' }), h('span', { text: 'Soft' }), h('span')]));
+  map.shapes.forEach((sh, i) => {
+    const sel = h('button', { class: 'btn', type: 'button', text: String(i + 1), 'aria-pressed': String(i === ed.sel), 'aria-label': 'Select shape ' + (i + 1), onclick: () => { ed.sel = i; mapUI(); edDraw(); } });
+    const on = h('button', { class: 'btn', type: 'button', text: sh.on ? 'On' : 'Off', 'aria-pressed': String(!!sh.on), 'aria-label': 'Shape ' + (i + 1) + ' on or off', onclick: () => toggleShape(i) });
+    const br = h('input', { type: 'range', min: 0, max: 1, step: 0.01, value: sh.bright, 'aria-label': 'Shape ' + (i + 1) + ' brightness', oninput: () => { sh.bright = +br.value; mapChanged(false); } });
+    const fe = h('input', { type: 'range', min: 0, max: 1, step: 0.01, value: sh.feather, 'aria-label': 'Shape ' + (i + 1) + ' soft edge', oninput: () => { sh.feather = +fe.value; mapChanged(); } });
+    const del = h('button', { class: 'btn x', type: 'button', text: '×', 'aria-label': 'Delete shape ' + (i + 1), onclick: () => { map.shapes.splice(i, 1); if (ed.sel >= map.shapes.length) ed.sel = -1; mapChanged(); } });
+    mapListEl.appendChild(h('div', { class: 'maprow' }, [sel, on, br, fe, del]));
+  });
+}
+function extraMap() {
+  mapNoteEl = h('p', { class: 'note live' });
+  mapListEl = h('div', { class: 'sec', style: 'padding:0;gap:5px' });
+  mapEditBtn = h('button', { class: 'btn', type: 'button', text: 'Edit shapes', 'aria-pressed': 'false', onclick: () => setMapEditing(!mapEditing) });
+  loadMap();
+  const box = h('div', { class: 'sec', style: 'padding:0;gap:8px' }, [
+    mapNoteEl,
+    h('div', { class: 'btns' }, [mapEditBtn,
+      h('button', { class: 'btn', type: 'button', text: 'Add rectangle', onclick: () => addRect() }),
+      h('button', { class: 'btn', type: 'button', text: 'All on', onclick: () => mapAction('all') }),
+      h('button', { class: 'btn', type: 'button', text: 'All off', onclick: () => mapAction('none') }),
+      h('button', { class: 'btn', type: 'button', text: 'Clear', onclick: () => { map.shapes = []; ed.sel = -1; mapChanged(); } })]),
+    mapListEl,
+    h('p', { class: 'note', text: 'Draw shapes over the parts of the room you project on; one picture runs through all of them and everything else stays black. Edit shapes opens the editor on the output window when it is open, otherwise on this screen. Drag a shape\'s four big corners to tilt it onto its surface. Add hole cuts a window out of the selected shape. Shift+1…0 fade shapes 1–10 on and off over the VJ fade time; scenes remember which shapes are lit.' }),
+  ]);
+  mapUI();
+  return box;
+}
+
+/* ---------- Real mosh: real video compression, read back and laid over the picture ----------
+   Every frame the finished picture is copied into a small buffer, compressed to VP8 (or H.264),
+   and decoded straight back. To mosh, keyframes stop reaching the decoder, so the new picture's
+   motion and difference frames are applied to the old one. Bloom feeds each of those frames in again. */
+const RM_LINES = [270, 360, 480, 540];
+const rm = { enc: null, dec: null, ready: false, starting: false, supported: null, codec: '', qmode: false, w: 0, h: 0,
+  off: null, ctx: null, n: 0, decN: 0, drop: false, forceKey: false, healAt: 0, env: 0, frame: null, fresh: false, hasTex: false,
+  ev0: 0, ev1: 0, lastEnc: 0, lastUse: 0, fails: [], bitrate: 0, live: [0, 0.5, 0], noteT: 0 };
+let rmSeen = null, rmNoteEl = null;
+const rmQ = c => rm.codec.startsWith('avc') ? Math.round(10 + c * 41) : Math.round(4 + c * 59);
+const rmBitrate = c => Math.round(3e6 * Math.pow(0.04, c));
+function rmLive() {
+  const a = (au.kind !== 'off' || au.vActive) ? P.rmAudio : 0;
+  return [P.rmAmt, Math.min(1, P.rmCrunch + au.treble * a * 0.9), Math.min(12, P.rmBloom + au.bass * a * 6),
+    P.rmHue + au.level * a * 0.5, Math.max(0, P.rmKey - au.bass * a * 0.3), Math.min(1, P.rmLines + au.treble * a * 0.6)];
+}
+const rmWanted = S => (S.rm ? S.rm[0] : 0) > 0.001 && rm.supported !== false;
+function rmNote(t) { if (rmNoteEl) rmNoteEl.textContent = t; }
+function rmStop() {
+  try { if (rm.enc && rm.enc.state !== 'closed') rm.enc.close(); } catch (e) {}
+  try { if (rm.dec && rm.dec.state !== 'closed') rm.dec.close(); } catch (e) {}
+  if (rm.frame) { try { rm.frame.close(); } catch (e) {} }
+  rm.enc = rm.dec = rm.frame = null; rm.ready = false; rm.fresh = false;
+}
+function rmIdle() { if (rm.enc && performance.now() - rm.lastUse > 3000) { rmStop(); rmNote('Real mosh is off.'); } }
+function rmFail(e) {
+  console.warn('Real mosh:', e);
+  const now = performance.now();
+  // corrupt references can make a decoder give up now and then: restart quietly, give up only if it keeps happening
+  rm.fails = rm.fails.filter(t => now - t < 30000); rm.fails.push(now);
+  rmStop();
+  if (rm.fails.length > 12) { rm.supported = false; rmNote('The video compressor kept failing in this browser, so Real mosh is off. Try Chrome or Edge.'); }
+}
+async function rmStart(W, H) {
+  if (rm.starting) return;
+  rm.starting = true;
+  rmStop();
+  if (!('VideoEncoder' in window) || !('VideoDecoder' in window)) {
+    rm.supported = false; rm.starting = false;
+    rmNote('This browser has no built-in video compressor. Real mosh needs Chrome, Edge, Firefox 130+ or Safari 17+.');
+    return;
+  }
+  const crunch = rm.live[1];
+  for (const codec of ['vp8', 'avc1.42001f']) {
+    for (const hw of ['prefer-software', null]) {
+      for (const q of [true, false]) {
+        const ec = { codec, width: W, height: H, framerate: 30, latencyMode: 'realtime' };
+        if (hw) ec.hardwareAcceleration = hw;
+        if (q) ec.bitrateMode = 'quantizer'; else ec.bitrate = rmBitrate(crunch);
+        if (codec.startsWith('avc')) ec.avc = { format: 'annexb' };
+        const dc = { codec, codedWidth: W, codedHeight: H };
+        if (hw) dc.hardwareAcceleration = hw;
+        try {
+          const es = await VideoEncoder.isConfigSupported(ec);
+          if (!es.supported) continue;
+          const ds = await VideoDecoder.isConfigSupported(dc);
+          if (!ds.supported) continue;
+          const dec = new VideoDecoder({
+            output: f => { if (rm.frame) { try { rm.frame.close(); } catch (e) {} } rm.frame = f; rm.fresh = true; },
+            error: e => rmFail(e),
+          });
+          dec.configure(dc);
+          const enc = new VideoEncoder({ output: chunk => rmChunk(chunk), error: e => rmFail(e) });
+          enc.configure(ec);
+          rm.enc = enc; rm.dec = dec; rm.codec = codec; rm.qmode = q; rm.bitrate = q ? 0 : ec.bitrate; rm.encCfg = ec;
+          break;
+        } catch (e) { /* try the next setup */ }
+      }
+      if (rm.enc) break;
+    }
+    if (rm.enc) break;
+  }
+  if (!rm.enc) {
+    rm.supported = false; rm.starting = false;
+    rmNote('This browser cannot compress video live, so Real mosh is off. Try Chrome or Edge.');
+    return;
+  }
+  rm.off = document.createElement('canvas');
+  rm.off.width = W; rm.off.height = H;
+  rm.ctx = rm.off.getContext('2d');
+  rm.w = W; rm.h = H; rm.n = 0; rm.decN = 0; rm.supported = true; rm.ready = true; rm.starting = false;
+}
+function rmChunk(chunk) {
+  if (!rm.dec || rm.dec.state !== 'configured') return;
+  const isKey = chunk.type === 'key';
+  if (isKey && rm.drop && rm.decN > 0) return;            // the mosh: the decoder never sees the keyframe
+  try {
+    rm.dec.decode(chunk); rm.decN++;
+    const bloom = Math.round(rm.live[2]);
+    if (!isKey && rm.drop && bloom >= 1 && rm.dec.decodeQueueSize < 8) {
+      const buf = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(buf);
+      for (let i = 1; i <= bloom; i++) rm.dec.decode(new EncodedVideoChunk({ type: 'delta', timestamp: chunk.timestamp + i, data: buf }));
+    }
+  } catch (e) { rmFail(e); }
+}
+function rmCapture() {
+  const now = performance.now();
+  const lines = RM_LINES[P.rmSize | 0] || 360;
+  const H = Math.max(2, Math.min(lines, canvas.height) & ~1);
+  const W = Math.max(2, Math.round(H * canvas.width / Math.max(1, canvas.height) / 2) * 2);
+  if (!rm.enc || rm.w !== W || rm.h !== H) { if (!rm.starting) rmStart(W, H); return; }
+  if (!rm.ready || rm.enc.state !== 'configured') return;
+  if (now - rm.lastEnc < 30) return;                        // about 30 frames a second
+  if (rm.enc.encodeQueueSize > 2 || rm.dec.decodeQueueSize > 6) return;
+  // constant-bitrate fallback: follow Crunch by reconfiguring now and then
+  if (!rm.qmode && Math.abs(rmBitrate(rm.live[1]) - rm.bitrate) / Math.max(1, rm.bitrate) > 0.35 && now - (rm.cfgT || 0) > 400) {
+    rm.cfgT = now; rm.bitrate = rmBitrate(rm.live[1]);
+    try { rm.enc.configure(Object.assign({}, rm.encCfg, { bitrate: rm.bitrate })); } catch (e) {}
+  }
+  rm.lastEnc = now;
+  rm.ctx.drawImage(canvas, 0, 0, W, H);
+  let vf;
+  try { vf = new VideoFrame(rm.off, { timestamp: Math.round(now * 1000) }); } catch (e) { rmFail(e); return; }
+  const opts = { keyFrame: rm.forceKey || rm.n === 0 };
+  if (rm.qmode) { const q = rmQ(rm.live[1]); if (rm.codec.startsWith('avc')) opts.avc = { quantizer: q }; else opts.vp8 = { quantizer: q }; }
+  rm.forceKey = false; rm.n++;
+  try { rm.enc.encode(vf, opts); } catch (e) { rmFail(e); }
+  vf.close();
+}
+function rmUpload() {
+  gl.activeTexture(gl.TEXTURE7);
+  gl.bindTexture(gl.TEXTURE_2D, rmTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rm.frame); }
+  catch (e) {
+    // older browsers: go through a 2D canvas
+    if (!rm.c2) { rm.c2 = document.createElement('canvas'); rm.c2x = rm.c2.getContext('2d'); }
+    rm.c2.width = rm.frame.displayWidth; rm.c2.height = rm.frame.displayHeight;
+    rm.c2x.drawImage(rm.frame, 0, 0);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, rm.c2);
+  }
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  rm.hasTex = true;
+}
+function rmAfterDraw(S, finalTex, dest) {
+  rm.live = S.rm || rm.live;
+  rm.lastUse = performance.now();
+  const now = performance.now(), dt = Math.min(0.1, (now - (rm.tickT || now)) / 1000);
+  rm.tickT = now;
+  rm.env += ((rm.drop ? 1 : 0) - rm.env) * Math.min(1, dt * 5);
+  if (rm.drop && rm.healAt && clock() > rm.healAt && !MODE_OUTPUT) rmHeal();
+  rmCapture();                                          // the clean picture, from the canvas, into the compressor
+  if (rm.fresh && rm.frame) { rmUpload(); rm.fresh = false; }
+  if (now - rm.noteT > 500 && rm.supported) {
+    rm.noteT = now;
+    const left = rm.drop && rm.healAt ? Math.max(0, Math.ceil(rm.healAt - clock())) : 0;
+    rmNote((rm.codec.startsWith('avc') ? 'H.264' : 'VP8') + ' · ' + rm.w + ' × ' + rm.h + ' · ' +
+      (rm.drop ? 'moshing' + (left ? ' (heals in ' + left + ' s)' : '') : 'clean') + (rm.qmode ? '' : ' · fixed crunch'));
+  }
+  const amt = rm.live[0] * (P.rmAlways ? 1 : rm.env);
+  if (!dest && (!rm.hasTex || amt < 0.002)) return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, dest || null);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.useProgram(compProg);
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, finalTex);
+  gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, rmTex);
+  gl.uniform1i(UC.uTex, 4); gl.uniform1i(UC.uMosh, 7);
+  gl.uniform2f(UC.uRes, canvas.width, canvas.height);
+  gl.uniform1f(UC.uAmt, rm.hasTex ? amt : 0);
+  gl.uniform2f(UC.uMRes, rm.w || 640, rm.h || 360);
+  gl.uniform1f(UC.uMode, P.rmMode);
+  gl.uniform1f(UC.uKey, rm.live[4] == null ? P.rmKey : rm.live[4]);
+  gl.uniform1f(UC.uSide, P.rmSide);
+  gl.uniform1f(UC.uHue, rm.live[3] == null ? P.rmHue : rm.live[3]);
+  gl.uniform1f(UC.uLines, rm.live[5] == null ? P.rmLines : rm.live[5]);
+  gl.uniform1f(UC.uClk, S.c);
+  gl.uniform3fv(UC.uInk, (TINTS[S.tint] || TINTS[0])[1]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function rmMosh(remote) {
+  if (!remote && !(P.rmAmt > 0.001)) { status('Turn Real mosh Amount up first'); return; }
+  rm.drop = true; rm.forceKey = true;
+  rm.healAt = P.rmHeal > 0 ? clock() + P.rmHeal : 0;
+  if (!remote) rm.ev0++;
+}
+function rmHeal(remote) {
+  rm.drop = false; rm.forceKey = true; rm.healAt = 0;
+  if (!remote) rm.ev1++;
+}
+function rmModeUI() {
+  const show = { rmKey: P.rmMode === 1, rmSide: P.rmMode === 1, rmHue: P.rmMode === 2, rmLines: P.rmMode === 3 };
+  Object.keys(show).forEach(k => { const c = controls[k]; const row = c && c.el && c.el.closest('.row'); if (row) row.hidden = !show[k]; });
+}
+function rmCut() { if (!MODE_OUTPUT && P.rmAuto && P.rmAmt > 0.001) rmMosh(); }
+function rmBeatHit() {
+  if (MODE_OUTPUT || !(P.rmAmt > 0.001)) return;
+  if (!rm.drop) rmMosh();
+  else { rm.forceKey = true; rm.healAt = P.rmHeal > 0 ? clock() + P.rmHeal : 0; }
+}
+function extraRMosh() {
+  rmNoteEl = h('p', { class: 'note live', text: 'Real mosh is off. Raise Amount to start the compressor.' });
+  return h('div', { class: 'sec', style: 'padding:0;gap:8px' }, [
+    rmNoteEl,
+    h('div', { class: 'btns' }, [
+      h('button', { class: 'btn', type: 'button', text: 'Mosh now (M)', onclick: () => rmMosh() }),
+      h('button', { class: 'btn', type: 'button', text: 'Heal (N)', onclick: () => rmHeal() }),
+    ]),
+    h('p', { class: 'note', text: 'Looks: Full lays the moshed picture over everything; Brightness key moshes only the bright or dark parts; Color keeps the shapes sharp and drags color with the mosh; Contour draws the moshed picture as outlines and contour lines; Difference lights up only what the mosh changed. Show when clean keeps the look on between moshes. Real video compression: the picture is compressed and decoded back every frame. Mosh now stops keyframes reaching the decoder, so new motion drags the old picture; Heal lets one through. Crunch is how hard it compresses, Bloom repeats each motion frame so pixels keep pouring, Size is the compressed picture (smaller gives bigger blocks). Audio drive ties Crunch to the treble and Bloom to the bass.' }),
+  ]);
 }
 
 /* ---------- TV FX ---------- */
@@ -2224,7 +3072,7 @@ function extraShapes(specs) {
 
 /* ---------- scenes ---------- */
 const MAX_SCENES = 128;
-const SCENE_SKIP = new Set(['transTime', 'transCurve', 'sceneMix', 'sceneKeys']);
+const SCENE_SKIP = new Set(['transTime', 'transCurve', 'sceneMix', 'sceneKeys', 'vjFade', 'renderRes', 'upscale', 'mapOn']);
 const SPEC = {};
 SCHEMA.forEach(([, , specs]) => specs.forEach(sp => { SPEC[sp[0]] = sp; }));
 const isDiscrete = k => SPEC[k] && (SPEC[k][2] === 'sel' || SPEC[k][2] === 'tog');
@@ -2281,11 +3129,13 @@ function sceneArrivePhoto(sc) {
 }
 function setMix(v) { mixQuiet = true; setParam('sceneMix', v); mixQuiet = false; mixEnd = v >= 0.5 ? 'B' : 'A'; }
 function goScene(i, instant) {
+  if (scenes[i]) rmCut();
   const sc = scenes[i];
   if (!sc) { status('Scene ' + (i + 1) + ' is empty'); return; }
   const dur = instant ? 0 : P.transTime;
   sceneCur = i; deckA = i; deckB = nextFilled(i, 1);
   setMix(0);
+  if (sc.map) sceneShapes(sc.map, dur);
   if (dur <= 0.02) { sceneTrans = null; setMany(blendParams(sc.params, sc.params, 1)); sceneArrivePhoto(sc); }
   else sceneTrans = { from: snapshotParams(), to: sc.params, start: clock(), dur, photo: sc, photoDone: false };
   slotPick = i;
@@ -2324,7 +3174,7 @@ function applyMix(v) {
 }
 function saveScene(i) {
   if (i < 0 || i >= MAX_SCENES) return;
-  scenes[i] = { params: snapshotParams(), photo: photos.length && photoIdx >= 0 ? photoIdx : -1 };
+  scenes[i] = { params: snapshotParams(), photo: photos.length && photoIdx >= 0 ? photoIdx : -1, map: map.shapes.map(sh => [sh.on ? 1 : 0, +sh.bright.toFixed(3)]) };
   sceneCur = i; deckA = i; deckB = nextFilled(i, 1); setMix(0);
   persistScenes();
   const nxt = scenes.findIndex((x, k) => !x && k > i);
@@ -2345,7 +3195,8 @@ function cleanScene(x) {
   if (!x || typeof x !== 'object' || !x.params || typeof x.params !== 'object') return null;
   const params = {};
   Object.keys(BASE).forEach(k => { if (!SCENE_SKIP.has(k) && typeof x.params[k] === 'number' && isFinite(x.params[k])) params[k] = x.params[k]; });
-  return { params, photo: typeof x.photo === 'number' ? x.photo | 0 : -1 };
+  const mapLv = Array.isArray(x.map) ? x.map.slice(0, 12).map(v => Array.isArray(v) ? [v[0] ? 1 : 0, Math.max(0, Math.min(1, +v[1] || 0))] : null) : null;
+  return { params, photo: typeof x.photo === 'number' ? x.photo | 0 : -1, map: mapLv };
 }
 function setScenes(list, quiet) {
   scenes = new Array(MAX_SCENES).fill(null);
@@ -2504,6 +3355,14 @@ const RANGES = {};
   A('vidJump', 'Video: jump', 'Play', 'press');
   A('panel', 'Show / hide controls', 'Play', 'press');
   A('tvPower', 'TV off / on', 'Play', 'press');
+  A('rmMosh', 'Real mosh: mosh now', 'Play', 'press');
+  A('mapEdit', 'Mapping: edit shapes on / off', 'Mapping', 'press');
+  A('map:all', 'Mapping: all shapes on', 'Mapping', 'press');
+  A('map:none', 'Mapping: all shapes off', 'Mapping', 'press');
+  for (let n = 1; n <= 12; n++) A('map:' + n, 'Mapping: shape ' + n + ' on / off', 'Mapping', 'press');
+  A('rmHeal', 'Real mosh: heal', 'Play', 'press');
+  [['field', 'Field'], ['pattern', 'Pattern'], ['shapes', 'Shapes'], ['rupture', 'Rupture'], ['output', 'Output'], ['color', 'Color'],
+   ['video', 'Video'], ['autopilot', 'Autopilot'], ['audio', 'Audio'], ['fx', 'TV FX'], ['rmosh', 'Real mosh']].forEach(([g, n]) => A('vjsec:' + g, n + ' on / off (fades)', 'Sections', 'press'));
   A('sceneNext', 'Next scene', 'Scenes', 'press');
   A('scenePrev', 'Previous scene', 'Scenes', 'press');
   A('hold:freeze', 'Freeze while held', 'Hold', 'hold');
@@ -2623,6 +3482,11 @@ function padPress(id) {
   else if (id === 'vidJump') vidJump();
   else if (id === 'panel') setPanel(panel.hidden);
   else if (id === 'tvPower') toggleTV();
+  else if (id === 'rmMosh') rmMosh();
+  else if (id === 'mapEdit') setMapEditing(!mapEditing);
+  else if (id.startsWith('map:')) mapAction(id.slice(4));
+  else if (id === 'rmHeal') rmHeal();
+  else if (id.startsWith('vjsec:')) toggleSection(id.slice(6));
   else if (id === 'sceneNext') stepScene(1);
   else if (id === 'scenePrev') stepScene(-1);
   else if (id.startsWith('next:') || id.startsWith('prev:')) {
@@ -3058,10 +3922,10 @@ panel.hidden = true;
 const pbody = h('div', { id: 'pbody' });
 panel.appendChild(pbody);
 const sectionEls = {};
-const EXTRAS = { fx: extraFx, pad: extraPad, color: extraColor, screen: extraScreen, rupture: extraRupture, photo: extraPhoto, video: extraVideo, autopilot: extraAutopilot, audio: extraAudio, presets: extraPresets };
+const EXTRAS = { map: extraMap, rmosh: extraRMosh, fx: extraFx, pad: extraPad, color: extraColor, screen: extraScreen, rupture: extraRupture, photo: extraPhoto, video: extraVideo, autopilot: extraAutopilot, audio: extraAudio, presets: extraPresets };
 SCHEMA.forEach(([title, open, specs, extra]) => {
   const sec = h('div', { class: 'sec' });
-  const top = extra === 'photo' || extra === 'audio' || extra === 'video' || extra === 'fx';
+  const top = extra === 'photo' || extra === 'audio' || extra === 'video' || extra === 'fx' || extra === 'rmosh';
   if (extra === 'scenes') sec.appendChild(extraScenes(specs));
   else if (extra === 'shapes') sec.appendChild(extraShapes(specs));
   else {
@@ -3081,6 +3945,18 @@ panel.appendChild(statusEl);
 document.body.appendChild(panel);
 document.body.appendChild(corner);
 document.body.appendChild(fsBtn);
+// live readout: what is actually being rendered, and how fast
+const perfNote = h('p', { class: 'note live' });
+if (sectionEls.Output) sectionEls.Output.querySelector('.sec').prepend(perfNote);
+let fpsN = 0, fpsT = performance.now();
+function countFrame(now) {
+  fpsN++;
+  if (now - fpsT >= 500) {
+    const fps = Math.round(fpsN * 1000 / (now - fpsT));
+    fpsN = 0; fpsT = now;
+    if (!panel.hidden) perfNote.textContent = 'Rendering ' + canvas.width + ' × ' + canvas.height + ' · ' + fps + ' fps';
+  }
+}
 
 /* ---------- VJ mode: top-right triangle ----------
    Controls fill the window in columns, the preview sits top right, the output pops out on its own window.
@@ -3094,9 +3970,12 @@ const VJ_CLEAN = {
   depth: 0, pixel: 1, dither: 0, contrast: 1, level: 0, invert: 0, tint: 1,
   echo: 0, echoMode: 0, echoZoom: 0, echoSpin: 0, haze: 0, blend: 0,
   autoRupture: 0, evolve: 0, shuffle: 0, audioDrive: 0, beats: 0, colors: 0,
-  fxColor: 0, fxAudio: 0, vidMode: 0, vidSpeed: 1, vidStart: 0, vidLength: 1,
+  fxColor: 0, fxAudio: 0, rmAmt: 0, vidMode: 0, vidSpeed: 1, vidStart: 0, vidLength: 1,
 };
 function vjReset() {
+  rememberSections();
+  fades = [];
+  colorAmt = 1;
   sceneTrans = null;
   pad.maps.forEach(holdEnd);
   Object.keys(VJ_CLEAN).forEach(k => setParam(k, VJ_CLEAN[k]));
@@ -3117,12 +3996,118 @@ vjOutBtn = h('button', { class: 'btn', type: 'button', text: 'Open output window
   if (outWin && !outWin.closed) closeOutput(); else openOutput();
   setTimeout(vjOutUI, 300);
 } });
+/* ---------- section switches: fade a whole section out, and back in, over a few seconds ---------- */
+let colorAmt = 1, fades = [];
+const secMem = {};
+const VJ_GROUPS = {
+  field:     { sec: 'Field', keys: ['flow', 'drift', 'spin', 'warp', 'scale', 'symmetry', 'haze'], def: { flow: 0.6, drift: 0.35, warp: 1, haze: 0.35 } },
+  pattern:   { sec: 'Pattern', keys: ['pattern', 'patMix', 'glitch'], amount: 'patMix', def: { pattern: 4, patMix: 1 },
+               isOn: () => P.pattern !== 0 && P.pattern !== 7 && P.patMix > 0.001, off: { patMix: 0, pattern: 0 } },
+  shapes:    { sec: 'shapes', keys: ['pattern', 'patMix'], amount: 'patMix', def: { pattern: 7, patMix: 1 },
+               isOn: () => P.pattern === 7 && P.patMix > 0.001, off: { patMix: 0, pattern: 0 } },
+  rupture:   { sec: 'rupture', keys: ['strength'], def: { strength: 1 }, isOn: () => P.strength > 0.001, off: { strength: 0 } },
+  output:    { sec: 'Output', keys: ['depth', 'pixel', 'dither', 'contrast', 'level', 'invert', 'tint', 'echo', 'echoMode', 'echoZoom', 'echoSpin'],
+               def: { depth: 4, pixel: 2, contrast: 1.5, tint: 0 } },
+  color:     { sec: 'color', keys: ['colors'], amount: '@colAmt', def: { colors: 1 },
+               isOn: () => P.colors > 0 && colorAmt > 0.01, off: { '@colAmt': 0, colors: 0 } },
+  video:     { sec: 'video', keys: ['vidMode', 'vidSpeed', 'vidStart', 'vidLength'], def: { vidMode: 2 } },
+  autopilot: { sec: 'autopilot', keys: ['autoRupture', 'evolve', 'shuffle'], def: { autoRupture: 6, evolve: 0.3 } },
+  audio:     { sec: 'audio', keys: ['audioDrive', 'beats'], def: { audioDrive: 0.6, beats: 1 } },
+  fx:        { sec: 'fx', keys: FX_KEYS.concat(['fxAudio']), def: { fxTune: 0.3, fxBend: 0.3, fxCRT: 0.3 } },
+  rmosh:     { sec: 'rmosh', keys: ['rmAmt'], def: { rmAmt: 1 } },
+};
+function cleanOf(k) {
+  if (k in VJ_CLEAN) return VJ_CLEAN[k];
+  if (FX_KEYS.includes(k)) return 0;
+  if (k === 'strength') return 0;
+  return BASE[k];
+}
+const getK = k => k === '@colAmt' ? colorAmt : P[k];
+const setK = (k, v) => { if (k === '@colAmt') colorAmt = v; else setParam(k, v); };
+function sectionOn(g) {
+  const G = VJ_GROUPS[g];
+  return G.isOn ? G.isOn() : G.keys.some(k => Math.abs(P[k] - cleanOf(k)) > 1e-4);
+}
+function snapKeys(G) { const o = {}; G.keys.forEach(k => { o[k] = P[k]; }); return o; }
+function rememberSections() { Object.keys(VJ_GROUPS).forEach(g => { if (sectionOn(g)) secMem[g] = snapKeys(VJ_GROUPS[g]); }); }
+function stopFade(k) { fades.forEach(f => { delete f.num[k]; delete f.endSet[k]; }); }
+function fadeKeys(target, dir, dur) {
+  Object.keys(target).forEach(stopFade);
+  const f = { start: clock(), dur: Math.max(0.01, dur), num: {}, endSet: {} };
+  Object.keys(target).forEach(k => {
+    const to = target[k];
+    if (k !== '@colAmt' && isDiscrete(k)) { if (dir === 'in') setK(k, to); else f.endSet[k] = to; }
+    else f.num[k] = [getK(k), to];
+  });
+  fades.push(f);
+}
+function updateFades(c) {
+  if (!fades.length) return;
+  fades = fades.filter(f => {
+    const t = Math.min(1, (c - f.start) / f.dur), e = t * t * (3 - 2 * t);
+    Object.keys(f.num).forEach(k => {
+      const [a, b] = f.num[k], st = SPEC[k] ? SPEC[k][4] : 0;
+      let v = a + (b - a) * e;
+      if (st >= 1) v = Math.round(v);
+      setK(k, v);
+    });
+    if (t >= 1) { Object.keys(f.endSet).forEach(k => setK(k, f.endSet[k])); return false; }
+    return true;
+  });
+}
+function toggleSection(g) {
+  const G = VJ_GROUPS[g];
+  if (!G) return;
+  const dur = P.vjFade;
+  if (sectionOn(g)) {
+    secMem[g] = snapKeys(G);
+    const off = G.off || Object.fromEntries(G.keys.map(k => [k, cleanOf(k)]));
+    fadeKeys(off, 'out', dur);
+    status(sectionName(g) + ' fading out');
+  } else {
+    const mem = secMem[g];
+    const useMem = mem && (G.isOn ? true : G.keys.some(k => Math.abs(mem[k] - cleanOf(k)) > 1e-4)) &&
+      !(G.isOn && ((g === 'pattern' && (mem.pattern === 0 || mem.pattern === 7 || mem.patMix < 0.001)) ||
+                   (g === 'shapes' && (mem.pattern !== 7 || mem.patMix < 0.001)) ||
+                   (g === 'color' && !mem.colors) || (g === 'rupture' && !(mem.strength > 0.001))));
+    const target = Object.assign({}, useMem ? mem : G.def);
+    if (G.amount) {   // start the section's amount at zero so it really fades in
+      const full = G.amount === '@colAmt' ? 1 : target[G.amount];
+      stopFade(G.amount); setK(G.amount, 0);
+      target[G.amount] = full == null ? 1 : full;
+    }
+    fadeKeys(target, 'in', dur);
+    status(sectionName(g) + ' fading in' + (useMem ? '' : ' (starter look)'));
+  }
+  refreshSectionToggles();
+}
+function sectionName(g) { const sec = VJ_GROUPS[g].sec; return sec.length > 2 && sec[0] === sec[0].toUpperCase() ? sec : ({ shapes: 'Shapes', rupture: 'Rupture', color: 'Color', video: 'Video', autopilot: 'Autopilot', audio: 'Audio', fx: 'TV FX', rmosh: 'Real mosh' })[g]; }
+const secToggles = {};
+function refreshSectionToggles() {
+  Object.keys(secToggles).forEach(g => {
+    const b = secToggles[g], on = sectionOn(g);
+    const moving = fades.some(f => VJ_GROUPS[g].keys.concat(VJ_GROUPS[g].amount ? [VJ_GROUPS[g].amount] : []).some(k => k in f.num || k in f.endSet));
+    if (b._on !== on) { b._on = on; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'On' : 'Off'; }
+    b.classList.toggle('fading', moving);
+  });
+}
+setInterval(refreshSectionToggles, 250);
+Object.keys(VJ_GROUPS).forEach(g => {
+  const d = sectionEls[VJ_GROUPS[g].sec];
+  if (!d) return;
+  const b = h('button', { type: 'button', class: 'sectog', 'aria-label': sectionName(g) + ' on or off', text: 'Off' });
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleSection(g); });
+  secToggles[g] = b;
+  d.querySelector('summary').appendChild(b);
+});
+
 const vjbar = h('div', { id: 'vjbar' }, [
   h('button', { class: 'btn', type: 'button', text: 'Reset to plain video', onclick: vjReset }),
   vjOutBtn,
   h('button', { class: 'btn', type: 'button', text: 'Exit VJ mode', onclick: () => exitVJ() }),
 ]);
 vjside.appendChild(vjbar);
+vjside.appendChild(control(['vjFade', 'Fade (s)', 0, 10, 0.1]));
 document.body.appendChild(vjside);
 document.body.appendChild(vjBtn);
 function enterVJ() {
@@ -3189,8 +4174,9 @@ window.addEventListener('keydown', e => {
   runArmed();
   if (MODE_OUTPUT) {
     // the output window has the focus during a show: pass keys to the control window
+    if (edActive() && edKey(e)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    postUp({ app: APP, type: 'key', down: true, key: e.key, repeat: e.repeat });
+    postUp({ app: APP, type: 'key', down: true, key: e.key, code: e.code, shift: e.shiftKey, repeat: e.repeat });
     if ((e.key === 'f' || e.key === 'F') && !outKeymap) toggleFullscreen();
     if (outKeymap && /^[a-l0-9.,]$/i.test(e.key)) e.preventDefault();
     if (outKeymap && /^[a-l]$/i.test(e.key) && !e.repeat) { outBank = e.key.toLowerCase(); outBankUsed = false; }
@@ -3198,6 +4184,8 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (edActive() && edKey(e)) return;
+  if (e.shiftKey && !e.ctrlKey && !e.metaKey && /^Digit\d$/.test(e.code)) { e.preventDefault(); toggleShapeByDigit(e.code); return; }
   if (!e.ctrlKey && !e.metaKey && !e.altKey && sceneKey(true, e.key, e.repeat)) { e.preventDefault(); return; }
   if (e.key === 'j' || e.key === 'J') vidJump();
   if (e.code === 'Space' && tag !== 'BUTTON') { e.preventDefault(); setPaused(!paused); }
@@ -3206,6 +4194,8 @@ window.addEventListener('keydown', e => {
   else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
   else if (e.key === 'r' || e.key === 'R') randomize();
   else if (e.key === 'o' || e.key === 'O') toggleTV();
+  else if (e.key === 'm' || e.key === 'M') rmMosh();
+  else if (e.key === 'n' || e.key === 'N') rmHeal();
   else if (e.key === 'ArrowRight') showPhoto(photoIdx + 1);
   else if (e.key === 'ArrowLeft') showPhoto(photoIdx - 1);
 });
@@ -3251,6 +4241,7 @@ window.addEventListener('paste', e => {
    Boot
    ========================================================================= */
 Object.keys(BASE).forEach(k => controls[k] && controls[k].set(P[k]));
+rmModeUI();
 resize();
 (async function boot() {
   if (MODE_OUTPUT) {
@@ -3279,6 +4270,7 @@ let last = performance.now(), simTime = 0, zPhase = 0, spinAngle = 0, lastShuffl
 const hexRGB = n => [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 function computeState(c, dt) {
   updateScenes(c);
+  updateFades(c);
   updateAudio(c);
 
   // evolve: slow, independent drifts around your settings
@@ -3329,9 +4321,11 @@ function computeState(c, dt) {
     haze: P.haze, blend: P.blend, memory: P.memory, contrast, level: P.level,
     echo: P.echo, echoMode: P.echoMode, echoZoom, echoSpin: P.echoSpin,
     ripA, ripB, depth: P.depth, dither: P.dither, invert: P.invert, tint: P.tint,
-    colN: P.colors, colMatch: P.colorMatch, cols: [P.col1, P.col2, P.col3].flatMap(hexRGB), thrs: [P.thr1, P.thr2, P.thr3],
+    colN: P.colors, colAmt: colorAmt, colMatch: P.colorMatch, cols: [P.col1, P.col2, P.col3].flatMap(hexRGB), thrs: [P.thr1, P.thr2, P.thr3],
     cross: crossState(), seed: noiseSeed, keymap: P.sceneKeys,
+    rm: rmLive(), rmEv: [rm.ev0, rm.ev1],
     fx: fxState(dt, drive),
+    mapOn: P.mapOn, mapLv: mapLevels(dt), mapVer: map.ver, mapEdit: mapEditing && outputLive() ? 1 : 0,
     vid: vid ? { token: vidToken, t: vid.currentTime, playing: !vid.paused && !vid.seeking, rate: vid.playbackRate, wall: Date.now() } : null,
   };
 }
@@ -3399,8 +4393,13 @@ function render(S, idA, idB, vAspect) {
   // output pass: bit depth, dither, tint, TV FX
   const fxv = S.fx || [];
   const temporal = (fxv[12] || 0) > 0.001 || (fxv[14] || 0) > 0.001;
-  if (temporal) ensurePost(); else if (post) { post.ok = false; if (post) freePost(); }
-  gl.bindFramebuffer(gl.FRAMEBUFFER, temporal ? post.cur.fb : null);
+  const rmOn = rmWanted(S);
+  const mapOn = mapActive(S);
+  const offscreen = temporal || rmOn || mapOn;
+  if (offscreen) ensurePost(); else if (post) freePost();
+  if (post && !temporal) post.ok = false;
+  if (!rmOn) rmIdle();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, offscreen ? post.cur.fb : null);
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(outProg);
   gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, next.tex);
@@ -3414,6 +4413,7 @@ function render(S, idA, idB, vAspect) {
   gl.uniform3fv(UO.uDark, tint[0]);
   gl.uniform3fv(UO.uLight, tint[1]);
   gl.uniform1f(UO.uColN, colN);
+  gl.uniform1f(UO.uColAmt, S.colAmt == null ? 1 : S.colAmt);
   gl.uniform3fv(UO.uCols, cols);
   const fx = S.fx || [0, 0, 0, 0, 0, 0, 0, 0];
   gl.uniform2f(UO.uOutRes, canvas.width, canvas.height);
@@ -3439,13 +4439,27 @@ function render(S, idA, idB, vAspect) {
     gl.uniform1f(UP.uMosh, fx[12] || 0); gl.uniform1f(UP.uMoshBlock, fx[13] || 16);
     gl.uniform1f(UP.uComb, fx[14] || 0); gl.uniform1f(UP.uCombLines, fx[15] || 2); gl.uniform1f(UP.uCombDelay, fx[16] || 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.useProgram(blitProg);
-    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, hNext.tex);
-    gl.uniform1i(UB.uTex, 4);
-    gl.uniform2f(UB.uRes, canvas.width, canvas.height);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
     post.i = 1 - post.i; post.ok = true;
+  }
+  if (offscreen) {
+    const finalTex = temporal ? post.hist[post.i].tex : post.cur.tex;
+    let picTex = finalTex;
+    if (rmOn || !mapOn) {
+      // onto the canvas: the finished picture, or (for Real mosh) the clean one it captures
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(blitProg);
+      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, finalTex);
+      gl.uniform1i(UB.uTex, 4);
+      gl.uniform2f(UB.uRes, canvas.width, canvas.height);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    if (rmOn) {
+      const dest = mapOn ? ensureMapT() : null;
+      rmAfterDraw(S, finalTex, dest ? dest.fb : null);
+      if (mapOn) picTex = mapT.tex;
+    }
+    if (mapOn) mapPass(S, picTex);
   }
   cur = 1 - cur;
 }
@@ -3457,8 +4471,18 @@ function outFrame() {
   latestNew = false;
   const S = latest;
   if (S.seed && S.seed !== noiseSeed) buildNoise(S.seed);
+  if (S.mapVer && S.mapVer > map.ver) needAll();
+  if (S.rmEv) {
+    if (rmSeen === null) rmSeen = S.rmEv.slice();
+    if (S.rmEv[0] !== rmSeen[0]) { rmSeen[0] = S.rmEv[0]; rmMosh(true); }
+    if (S.rmEv[1] !== rmSeen[1]) { rmSeen[1] = S.rmEv[1]; rmHeal(true); }
+  }
   if (S.shapeVer && S.shapeVer !== shp.ver) needAll();
-  if (latestP) { const px = P.pixel; Object.assign(P, latestP); if (P.pixel !== px) resize(); }
+  if (latestP) {
+    const px = P.pixel, rr = P.renderRes, up = P.upscale;
+    Object.assign(P, latestP);
+    if (P.pixel !== px || P.renderRes !== rr || P.upscale !== up) resize();
+  }
   simTime = S.simTime; zPhase = S.zPhase; spinAngle = S.spinAngle;
   const idA = mapId(S.idA), idB = mapId(S.idB);
   if ((idA != null && idA !== 'v' && !photoStore.has(idA)) || (idB != null && !photoStore.has(idB))) needAll();
@@ -3472,6 +4496,9 @@ function outFrame() {
 
 let blanked = false;
 function frame(now) {
+  if (!MODE_OUTPUT) countFrame(now);
+  edTick();
+  mapSendTick();
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (MODE_OUTPUT && slave) { forwardPad(); outFrame(); }
   else if (ready) {
