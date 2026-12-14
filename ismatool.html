@@ -4055,12 +4055,20 @@ function updateFades(c) {
     return true;
   });
 }
+// what each switch was last set to: it shows that at once, even while the fade is still running
+const secIntent = {};
+function sectionFading(g) {
+  const G = VJ_GROUPS[g], keys = G.keys.concat(G.amount ? [G.amount] : []);
+  return fades.some(f => keys.some(k => k in f.num || k in f.endSet));
+}
+function sectionShown(g) { return sectionFading(g) && g in secIntent ? secIntent[g] : sectionOn(g); }
 function toggleSection(g) {
   const G = VJ_GROUPS[g];
   if (!G) return;
-  const dur = P.vjFade;
-  if (sectionOn(g)) {
-    secMem[g] = snapKeys(G);
+  const dur = P.vjFade, mid = sectionFading(g);
+  if (sectionShown(g)) {
+    if (!mid) secMem[g] = snapKeys(G);      // mid-fade values are half-way: keep the look we were heading to
+    secIntent[g] = false;
     const off = G.off || Object.fromEntries(G.keys.map(k => [k, cleanOf(k)]));
     fadeKeys(off, 'out', dur);
     status(sectionName(g) + ' fading out');
@@ -4071,7 +4079,8 @@ function toggleSection(g) {
                    (g === 'shapes' && (mem.pattern !== 7 || mem.patMix < 0.001)) ||
                    (g === 'color' && !mem.colors) || (g === 'rupture' && !(mem.strength > 0.001))));
     const target = Object.assign({}, useMem ? mem : G.def);
-    if (G.amount) {   // start the section's amount at zero so it really fades in
+    secIntent[g] = true;
+    if (G.amount && !mid) {   // start the section's amount at zero so it really fades in
       const full = G.amount === '@colAmt' ? 1 : target[G.amount];
       stopFade(G.amount); setK(G.amount, 0);
       target[G.amount] = full == null ? 1 : full;
@@ -4085,7 +4094,7 @@ function sectionName(g) { const sec = VJ_GROUPS[g].sec; return sec.length > 2 &&
 const secToggles = {};
 function refreshSectionToggles() {
   Object.keys(secToggles).forEach(g => {
-    const b = secToggles[g], on = sectionOn(g);
+    const b = secToggles[g], on = sectionShown(g);
     const moving = fades.some(f => VJ_GROUPS[g].keys.concat(VJ_GROUPS[g].amount ? [VJ_GROUPS[g].amount] : []).some(k => k in f.num || k in f.endSet));
     if (b._on !== on) { b._on = on; b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'On' : 'Off'; }
     b.classList.toggle('fading', moving);
